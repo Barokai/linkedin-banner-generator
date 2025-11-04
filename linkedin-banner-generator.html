@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Banner Generator</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: white; /* White background to prevent bleeding through */
+            color: white;
+            overflow: hidden;
+        }
+
+        /* LinkedIn Banner Container - Exact dimensions */
+        .banner-container {
+            width: 1584px;
+            height: 396px;
+            position: relative;
+            background: linear-gradient(135deg, #c2c2c4 0%, #8a8d94 50%, #454d5d 100%);
+            overflow: hidden;
+            margin: 0 auto;
+            border: 2px solid #422121;
+        }
+
+        /* Particle Canvas */
+        #bannerCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Content overlay */
+        .banner-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        /* Safe zone guide (visible during design) */
+        .safe-zone {
+            position: absolute;
+            top: 20px;
+            left: 100px;
+            right: 100px;
+            bottom: 20px;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* Main title styling */
+        .banner-title {
+            font-size: 72px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #422121, #5a2c2c, #8b4545);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .banner-subtitle {
+            font-size: 32px;
+            color: #f8fafc;
+            font-weight: 400;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            opacity: 0.9;
+        }
+
+        /* Controls for banner generation */
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #422121;
+            max-height: 90vh;
+            overflow-y: auto;
+            width: 250px;
+        }
+
+        .controls button {
+            background: linear-gradient(135deg, #422121, #5a2c2c);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 5px 0;
+            display: block;
+            width: 100%;
+            transition: transform 0.2s ease;
+        }
+
+        .controls button:hover {
+            transform: translateY(-2px);
+        }
+
+        .controls label {
+            display: block;
+            margin: 10px 0 5px 0;
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+
+        .controls input[type="checkbox"] {
+            margin-right: 8px;
+        }
+
+        .controls input[type="range"] {
+            width: 100%;
+            margin: 5px 0 10px 0;
+        }
+
+        .controls input[type="color"] {
+            width: 100%;
+            height: 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px 0 10px 0;
+        }
+
+        .controls hr {
+            border: none;
+            border-top: 1px solid #422121;
+        }
+
+        /* Info panel */
+        .info {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #422121;
+            max-width: 300px;
+        }
+
+        .info h3 {
+            color: #8b4545;
+            margin-bottom: 10px;
+        }
+
+        .info p {
+            font-size: 12px;
+            color: #cbd5e1;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        /* Preview scaling for smaller screens */
+        .preview-container {
+            transform-origin: top center;
+            margin: 50px auto;
+        }
+
+        @media (max-width: 1700px) {
+            .preview-container {
+                transform: scale(0.7);
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .preview-container {
+                transform: scale(0.5);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .preview-container {
+                transform: scale(0.4);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Info Panel -->
+    <div class="info">
+        <h3>LinkedIn Banner Generator</h3>
+        <p><strong>Größe:</strong> 1584 x 396 Pixel</p>
+        <p><strong>Format:</strong> PNG/JPG</p>
+        <p><strong>Max. Größe:</strong> 8 MB</p>
+        <p><strong>Sichere Zone:</strong> Die gestrichelte Linie zeigt den sicheren Bereich für wichtige Inhalte.</p>
+        <p><strong>Anleitung:</strong> Verwenden Sie die Schaltflächen rechts zum Exportieren oder zum Ein-/Ausblenden der Hilfslinien.</p>
+    </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button onclick="exportBanner('png')">Als PNG exportieren</button>
+            <button onclick="exportBanner('jpg')">Als JPG exportieren</button>
+            
+            <hr style="margin: 15px 0; border: 1px solid #422121;">
+            
+            <button onclick="saveSettings()">Einstellungen speichern</button>
+            <button onclick="loadSettings()">Einstellungen laden</button>
+            <button onclick="resetSettings()">Zurücksetzen</button>
+            
+            <hr style="margin: 15px 0; border: 1px solid #422121;">
+            
+            <label>
+                <input type="checkbox" id="showText" onchange="toggleText()">
+                Text anzeigen
+            </label>
+            
+            <label>
+                <input type="checkbox" id="showSafeZone" checked onchange="toggleSafeZone()">
+                Sichere Zone anzeigen
+            </label>
+            
+            <label>
+                <input type="checkbox" id="pauseAnimation" onchange="toggleAnimation()">
+                Animation pausieren
+            </label>
+            
+            <hr style="margin: 15px 0; border: 1px solid #422121;">
+            
+            <label>
+                Partikel-Dichte: <span id="densityValue">100</span>
+                <input type="range" id="particleDensity" min="10" max="100" value="100" onchange="updateDensity(this.value)">
+            </label>
+            
+            <label>
+                Partikel-Opacity: <span id="opacityValue">1</span>
+                <input type="range" id="particleOpacity" min="0.1" max="1" step="0.1" value="1" onchange="updateOpacity(this.value)">
+            </label>
+            
+            <label>
+                Verbindungs-Opacity: <span id="connectionOpacityValue">0.9</span>
+                <input type="range" id="connectionOpacity" min="0.1" max="1" step="0.1" value="0.9" onchange="updateConnectionOpacity(this.value)">
+            </label>
+            
+            <label>
+                Hintergrund-Opacity: <span id="gradientOpacityValue">1.0</span>
+                <input type="range" id="gradientOpacity" min="0.3" max="1" step="0.1" value="1.0" onchange="updateGradientOpacity(this.value)">
+            </label>
+            
+            <hr style="margin: 15px 0; border: 1px solid #422121;">
+            
+            <label>
+                Gradient Links:
+                <input type="color" id="gradientColorLeft" value="#c2c2c4" onchange="updateGradientColors()">
+            </label>
+            
+            <label>
+                Gradient Rechts:
+                <input type="color" id="gradientColorRight" value="#454d5d" onchange="updateGradientColors()">
+            </label>
+        </div>    <!-- Preview Container -->
+    <div class="preview-container">
+        <!-- LinkedIn Banner -->
+        <div class="banner-container" id="bannerContainer">
+            <!-- Particle Background Canvas -->
+            <canvas id="bannerCanvas"></canvas>
+            
+            <!-- Safe Zone Guide -->
+            <div class="safe-zone" id="safeZone"></div>
+            
+            <!-- Banner Content -->
+            <div class="banner-content" id="bannerContent" style="display: none;">
+                <div>
+                    <h1 class="banner-title">Max Mustermann</h1>
+                    <p class="banner-subtitle">Senior Developer</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Particle Animation - Copyright (c) 2025 by Bogdan Sandu (https://codepen.io/bogdansandu/pen/bNGrzKV)
+        class LinkedInBannerParticleSystem {
+            constructor() {
+                this.canvas = document.getElementById('bannerCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.particles = [];
+                this.numberOfParticles = 30;
+                this.animationId = null;
+                this.isPaused = false;
+
+                // Configurable properties
+                this.particleOpacity = 0.3;
+                this.connectionOpacity = 0.3;
+
+                // Colors matching the theme - brighter for better visibility
+                this.colors = ['#6b4d4d', '#8b5a5a', '#5a3d3d'];
+
+                this.init();
+                this.animate();
+            }
+
+            init() {
+                // Set canvas to exact LinkedIn banner dimensions
+                this.canvas.width = 1584;
+                this.canvas.height = 396;
+                
+                this.particles = [];
+
+                for (let i = 0; i < this.numberOfParticles; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        size: Math.random() * 3 + 1,
+                        speedX: (Math.random() - 0.5) * 0.3,
+                        speedY: (Math.random() - 0.5) * 0.3,
+                        opacity: Math.random() * this.particleOpacity + 0.1,
+                        color: this.colors[Math.floor(Math.random() * this.colors.length)]
+                    });
+                }
+            }
+
+            drawParticle(particle) {
+                this.ctx.beginPath();
+                this.ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                this.ctx.fillStyle = particle.color;
+                this.ctx.globalAlpha = particle.opacity;
+                this.ctx.fill();
+            }
+
+            updateParticle(particle) {
+                if (this.isPaused) return;
+                
+                particle.x += particle.speedX;
+                particle.y += particle.speedY;
+
+                // Wrap around screen edges
+                if (particle.x > this.canvas.width) particle.x = 0;
+                if (particle.x < 0) particle.x = this.canvas.width;
+                if (particle.y > this.canvas.height) particle.y = 0;
+                if (particle.y < 0) particle.y = this.canvas.height;
+            }
+
+            drawConnections() {
+                for (let i = 0; i < this.particles.length; i++) {
+                    for (let j = i + 1; j < this.particles.length; j++) {
+                        const dx = this.particles[i].x - this.particles[j].x;
+                        const dy = this.particles[i].y - this.particles[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+
+                        if (distance < 120) {
+                            this.ctx.beginPath();
+                            this.ctx.strokeStyle = '#b86666'; // Brighter connection lines
+                            this.ctx.globalAlpha = (120 - distance) / 120 * this.connectionOpacity;
+                            this.ctx.lineWidth = 1.5; // Slightly thicker lines for better visibility
+                            this.ctx.moveTo(this.particles[i].x, this.particles[i].y);
+                            this.ctx.lineTo(this.particles[j].x, this.particles[j].y);
+                            this.ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Draw connections first (behind particles)
+                this.drawConnections();
+
+                // Update and draw particles
+                this.particles.forEach(particle => {
+                    this.updateParticle(particle);
+                    this.drawParticle(particle);
+                });
+
+                this.animationId = requestAnimationFrame(() => this.animate());
+            }
+
+            pause() {
+                this.isPaused = true;
+            }
+
+            resume() {
+                this.isPaused = false;
+            }
+
+            // Update methods for controls
+            updateDensity(newDensity) {
+                this.numberOfParticles = parseInt(newDensity);
+                this.init();
+            }
+
+            updateParticleOpacity(newOpacity) {
+                this.particleOpacity = parseFloat(newOpacity);
+                // Update existing particles
+                this.particles.forEach(particle => {
+                    particle.opacity = Math.random() * this.particleOpacity + 0.1;
+                });
+            }
+
+            updateConnectionOpacity(newOpacity) {
+                this.connectionOpacity = parseFloat(newOpacity);
+            }
+        }
+
+        // Initialize particle system
+        let particleSystem;
+        window.addEventListener('load', () => {
+            // Initialize particle system with HTML default values first
+            const initialDensity = document.getElementById('particleDensity').value;
+            particleSystem = new LinkedInBannerParticleSystem();
+            particleSystem.updateDensity(initialDensity); // Set to HTML default
+            
+            // Then load saved settings (which may override defaults)
+            loadSettings();
+        });
+
+        // Control functions
+        function toggleText() {
+            const bannerContent = document.getElementById('bannerContent');
+            const checkbox = document.getElementById('showText');
+            bannerContent.style.display = checkbox.checked ? 'flex' : 'none';
+            autoSaveSettings();
+        }
+
+        function autoSaveSettings() {
+            // Debounced auto-save to prevent excessive localStorage writes
+            clearTimeout(window.autoSaveTimer);
+            window.autoSaveTimer = setTimeout(() => {
+                const settings = {
+                    showText: document.getElementById('showText').checked,
+                    particleDensity: document.getElementById('particleDensity').value,
+                    particleOpacity: document.getElementById('particleOpacity').value,
+                    connectionOpacity: document.getElementById('connectionOpacity').value,
+                    gradientOpacity: document.getElementById('gradientOpacity').value,
+                    gradientColorLeft: document.getElementById('gradientColorLeft').value,
+                    gradientColorRight: document.getElementById('gradientColorRight').value
+                };
+                localStorage.setItem('linkedinBannerSettings', JSON.stringify(settings));
+            }, 500);
+        }
+
+        function updateDensity(value) {
+            document.getElementById('densityValue').textContent = value;
+            if (particleSystem) {
+                particleSystem.updateDensity(value);
+            }
+            autoSaveSettings();
+        }
+
+        function updateOpacity(value) {
+            document.getElementById('opacityValue').textContent = value;
+            if (particleSystem) {
+                particleSystem.updateParticleOpacity(value);
+            }
+            autoSaveSettings();
+        }
+
+        function updateConnectionOpacity(value) {
+            document.getElementById('connectionOpacityValue').textContent = value;
+            if (particleSystem) {
+                particleSystem.updateConnectionOpacity(value);
+            }
+            autoSaveSettings();
+        }
+
+        function updateGradientOpacity(value) {
+            document.getElementById('gradientOpacityValue').textContent = value;
+            const bannerContainer = document.getElementById('bannerContainer');
+            bannerContainer.style.opacity = value;
+            autoSaveSettings();
+        }
+
+        function updateGradientColors() {
+            const colorLeft = document.getElementById('gradientColorLeft').value;
+            const colorRight = document.getElementById('gradientColorRight').value;
+            const bannerContainer = document.getElementById('bannerContainer');
+            
+            // Create middle color by blending left and right
+            const leftRgb = hexToRgb(colorLeft);
+            const rightRgb = hexToRgb(colorRight);
+            const middleRgb = {
+                r: Math.round((leftRgb.r + rightRgb.r) / 2),
+                g: Math.round((leftRgb.g + rightRgb.g) / 2),
+                b: Math.round((leftRgb.b + rightRgb.b) / 2)
+            };
+            const middleColor = `rgb(${middleRgb.r}, ${middleRgb.g}, ${middleRgb.b})`;
+            
+            bannerContainer.style.background = `linear-gradient(135deg, ${colorLeft} 0%, ${middleColor} 50%, ${colorRight} 100%)`;
+            autoSaveSettings();
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        // Local Storage functions
+        function saveSettings() {
+            const settings = {
+                showText: document.getElementById('showText').checked,
+                particleDensity: document.getElementById('particleDensity').value,
+                particleOpacity: document.getElementById('particleOpacity').value,
+                connectionOpacity: document.getElementById('connectionOpacity').value,
+                gradientOpacity: document.getElementById('gradientOpacity').value,
+                gradientColorLeft: document.getElementById('gradientColorLeft').value,
+                gradientColorRight: document.getElementById('gradientColorRight').value
+            };
+            localStorage.setItem('linkedinBannerSettings', JSON.stringify(settings));
+            alert('Einstellungen gespeichert!');
+        }
+
+        function loadSettings() {
+            const saved = localStorage.getItem('linkedinBannerSettings');
+            
+            if (saved) {
+                try {
+                    const settings = JSON.parse(saved);
+                    
+                    document.getElementById('showText').checked = settings.showText || false;
+                    document.getElementById('particleDensity').value = settings.particleDensity || 100;
+                    document.getElementById('particleOpacity').value = settings.particleOpacity || 1;
+                    document.getElementById('connectionOpacity').value = settings.connectionOpacity || 0.9;
+                    document.getElementById('gradientOpacity').value = settings.gradientOpacity || 1.0;
+                    document.getElementById('gradientColorLeft').value = settings.gradientColorLeft || '#c2c2c4';
+                    document.getElementById('gradientColorRight').value = settings.gradientColorRight || '#454d5d';
+
+                    // Apply the loaded settings
+                    toggleText();
+                    updateDensity(settings.particleDensity || 100);
+                    updateOpacity(settings.particleOpacity || 1);
+                    updateConnectionOpacity(settings.connectionOpacity || 0.9);
+                    updateGradientOpacity(settings.gradientOpacity || 1.0);
+                    updateGradientColors();
+                } catch (e) {
+                    console.error('Error loading settings:', e);
+                    initializeFromHtmlDefaults();
+                }
+            } else {
+                // No saved settings, initialize from HTML defaults
+                initializeFromHtmlDefaults();
+            }
+        }
+
+        function initializeFromHtmlDefaults() {
+            // Read current HTML values and apply them
+            const density = document.getElementById('particleDensity').value;
+            const particleOpacity = document.getElementById('particleOpacity').value;
+            const connectionOpacity = document.getElementById('connectionOpacity').value;
+            const gradientOpacity = document.getElementById('gradientOpacity').value;
+            
+            updateDensity(density);
+            updateOpacity(particleOpacity);
+            updateConnectionOpacity(connectionOpacity);
+            updateGradientOpacity(gradientOpacity);
+            updateGradientColors();
+            toggleText(); // Initialize text display
+        }
+
+        function resetSettings() {
+            if (confirm('Alle Einstellungen zurücksetzen?')) {
+                localStorage.removeItem('linkedinBannerSettings');
+                location.reload();
+            }
+        }
+
+        // Export functions
+        function exportBanner(format = 'png') {
+            const canvas = document.getElementById('bannerCanvas');
+            const bannerContainer = document.getElementById('bannerContainer');
+            
+            // Temporarily hide safe zone
+            const safeZone = document.getElementById('safeZone');
+            const wasVisible = safeZone.style.display !== 'none';
+            safeZone.style.display = 'none';
+            
+            // Check if text should be included
+            const showText = document.getElementById('showText').checked;
+            const gradientOpacity = document.getElementById('gradientOpacity').value;
+            const colorLeft = document.getElementById('gradientColorLeft').value;
+            const colorRight = document.getElementById('gradientColorRight').value;
+
+            // Create a high-quality canvas for export (2x resolution for better quality)
+            const exportCanvas = document.createElement('canvas');
+            const scale = 2; // 2x resolution for crisp export
+            exportCanvas.width = 1584 * scale;
+            exportCanvas.height = 396 * scale;
+            const exportCtx = exportCanvas.getContext('2d');
+            
+            // Enable high-quality rendering
+            exportCtx.imageSmoothingEnabled = true;
+            exportCtx.imageSmoothingQuality = 'high';
+            exportCtx.scale(scale, scale);
+
+            // Draw background gradient with custom colors and opacity
+            const gradient = exportCtx.createLinearGradient(0, 0, 1584, 396);
+            const alpha = parseFloat(gradientOpacity);
+            
+            // Convert hex colors to RGB for opacity application
+            const leftRgb = hexToRgb(colorLeft);
+            const rightRgb = hexToRgb(colorRight);
+            const middleRgb = {
+                r: Math.round((leftRgb.r + rightRgb.r) / 2),
+                g: Math.round((leftRgb.g + rightRgb.g) / 2),
+                b: Math.round((leftRgb.b + rightRgb.b) / 2)
+            };
+            
+            gradient.addColorStop(0, `rgba(${leftRgb.r}, ${leftRgb.g}, ${leftRgb.b}, ${alpha})`);
+            gradient.addColorStop(0.5, `rgba(${middleRgb.r}, ${middleRgb.g}, ${middleRgb.b}, ${alpha})`);
+            gradient.addColorStop(1, `rgba(${rightRgb.r}, ${rightRgb.g}, ${rightRgb.b}, ${alpha})`);
+            exportCtx.fillStyle = gradient;
+            exportCtx.fillRect(0, 0, 1584, 396);
+
+            // Draw particles (scaled)
+            exportCtx.drawImage(canvas, 0, 0, 1584, 396);
+
+            // Draw text overlay if enabled
+            if (showText) {
+                exportCtx.textAlign = 'center';
+                exportCtx.textBaseline = 'middle';
+                
+                // Main title
+                exportCtx.fillStyle = '#8b4545';
+                exportCtx.font = 'bold 72px Inter, Arial, sans-serif';
+                exportCtx.fillText('Max Mustermann', 792, 160);
+                
+                // Subtitle
+                exportCtx.fillStyle = '#f8fafc';
+                exportCtx.font = '32px Inter, Arial, sans-serif';
+                exportCtx.fillText('Senior Developer', 792, 236);
+            }
+
+            // Download with selected format and high quality
+            const mimeType = format === 'jpg' ? 'image/jpeg' : 'image/png';
+            const quality = format === 'jpg' ? 0.95 : undefined; // High quality for JPG
+            
+            exportCanvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `linkedin-banner-max-mustermann.${format}`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, mimeType, quality);
+
+            // Restore safe zone visibility
+            if (wasVisible) {
+                safeZone.style.display = 'block';
+            }
+        }
+
+        function captureFullCanvas() {
+            // Use html2canvas or similar library for full DOM capture
+            alert('Für Vollbild-Screenshots verwenden Sie bitte die Entwicklertools Ihres Browsers oder ein Screenshot-Tool.');
+        }
+
+        function toggleSafeZone() {
+            const safeZone = document.getElementById('safeZone');
+            const checkbox = document.getElementById('showSafeZone');
+            safeZone.style.display = checkbox.checked ? 'block' : 'none';
+        }
+
+        function toggleAnimation() {
+            const checkbox = document.getElementById('pauseAnimation');
+            if (particleSystem) {
+                if (checkbox.checked) {
+                    particleSystem.pause();
+                } else {
+                    particleSystem.resume();
+                }
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                exportBanner();
+            }
+            if (e.key === ' ') {
+                e.preventDefault();
+                document.getElementById('pauseAnimation').click();
+            }
+        });
+    </script>
+</body>
+</html>
