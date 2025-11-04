@@ -175,6 +175,58 @@
             margin-bottom: 8px;
         }
 
+        /* LinkedIn Profile Photo Simulation */
+        .profile-section {
+            width: 1584px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .ph5 {
+            padding-left: 2.4rem !important;
+        }
+
+        .display-flex {
+            display: flex !important;
+        }
+
+        .profile-photo-container {
+            margin-top: -112px;
+            z-index: 4;
+        }
+
+        .pv-top-card__photo-wrapper {
+            width: 160px;
+            height: 160px;
+            box-sizing: border-box;
+            background-clip: border-box;
+            border-radius: 49.9%;
+            background-color: white;
+            border: 4px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            margin: auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-photo-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            font-size: 48px;
+            font-weight: 300;
+        }
+
+        .profile-photo-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
         /* Preview scaling for smaller screens */
         .preview-container {
             transform-origin: top center;
@@ -227,6 +279,11 @@
             <label>
                 <input type="checkbox" id="showText" onchange="toggleText()">
                 Text anzeigen
+            </label>
+            
+            <label>
+                <input type="checkbox" id="showProfilePhoto" onchange="toggleProfilePhoto()">
+                Profilbild anzeigen
             </label>
             
             <label>
@@ -287,6 +344,21 @@
                 <div>
                     <h1 class="banner-title">Max Mustermann</h1>
                     <p class="banner-subtitle">Senior Developer</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- LinkedIn Profile Photo Section -->
+        <div class="profile-section" id="profileSection" style="display: none;">
+            <div class="ph5">
+                <div class="display-flex">
+                    <div class="profile-photo-container">
+                        <div class="pv-top-card__photo-wrapper">
+                            <div class="profile-photo-placeholder" id="profilePhotoPlaceholder">
+                                👤
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -415,6 +487,42 @@
             updateConnectionOpacity(newOpacity) {
                 this.connectionOpacity = parseFloat(newOpacity);
             }
+
+            // High-quality rendering method for export (DON'T clear - background already drawn)
+            renderHighQuality(ctx, scale = 1) {
+                // DON'T clear the canvas - background is already drawn
+                
+                // Draw connections with higher quality
+                for (let i = 0; i < this.particles.length; i++) {
+                    for (let j = i + 1; j < this.particles.length; j++) {
+                        const dx = this.particles[i].x - this.particles[j].x;
+                        const dy = this.particles[i].y - this.particles[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+
+                        if (distance < 120) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = '#b86666';
+                            ctx.globalAlpha = (120 - distance) / 120 * this.connectionOpacity;
+                            ctx.lineWidth = 1.5; // Don't scale line width, use normal size
+                            ctx.moveTo(this.particles[i].x, this.particles[i].y);
+                            ctx.lineTo(this.particles[j].x, this.particles[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                // Draw particles with higher quality
+                this.particles.forEach(particle => {
+                    ctx.beginPath();
+                    ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2); // Don't scale particle size
+                    ctx.fillStyle = particle.color;
+                    ctx.globalAlpha = particle.opacity;
+                    ctx.fill();
+                });
+                
+                // Reset global alpha
+                ctx.globalAlpha = 1.0;
+            }
         }
 
         // Initialize particle system
@@ -437,12 +545,20 @@
             autoSaveSettings();
         }
 
+        function toggleProfilePhoto() {
+            const profileSection = document.getElementById('profileSection');
+            const checkbox = document.getElementById('showProfilePhoto');
+            profileSection.style.display = checkbox.checked ? 'block' : 'none';
+            autoSaveSettings();
+        }
+
         function autoSaveSettings() {
             // Debounced auto-save to prevent excessive localStorage writes
             clearTimeout(window.autoSaveTimer);
             window.autoSaveTimer = setTimeout(() => {
                 const settings = {
                     showText: document.getElementById('showText').checked,
+                    showProfilePhoto: document.getElementById('showProfilePhoto').checked,
                     particleDensity: document.getElementById('particleDensity').value,
                     particleOpacity: document.getElementById('particleOpacity').value,
                     connectionOpacity: document.getElementById('connectionOpacity').value,
@@ -505,18 +621,21 @@
         }
 
         function hexToRgb(hex) {
-            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            // Handle both #ffffff and ffffff formats
+            const cleanHex = hex.replace('#', '');
+            const result = /^([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(cleanHex);
             return result ? {
                 r: parseInt(result[1], 16),
                 g: parseInt(result[2], 16),
                 b: parseInt(result[3], 16)
-            } : null;
+            } : {r: 194, g: 194, b: 196}; // Default to #c2c2c4 if parsing fails
         }
 
         // Local Storage functions
         function saveSettings() {
             const settings = {
                 showText: document.getElementById('showText').checked,
+                showProfilePhoto: document.getElementById('showProfilePhoto').checked,
                 particleDensity: document.getElementById('particleDensity').value,
                 particleOpacity: document.getElementById('particleOpacity').value,
                 connectionOpacity: document.getElementById('connectionOpacity').value,
@@ -536,6 +655,7 @@
                     const settings = JSON.parse(saved);
                     
                     document.getElementById('showText').checked = settings.showText || false;
+                    document.getElementById('showProfilePhoto').checked = settings.showProfilePhoto || false;
                     document.getElementById('particleDensity').value = settings.particleDensity || 100;
                     document.getElementById('particleOpacity').value = settings.particleOpacity || 1;
                     document.getElementById('connectionOpacity').value = settings.connectionOpacity || 0.9;
@@ -545,6 +665,7 @@
 
                     // Apply the loaded settings
                     toggleText();
+                    toggleProfilePhoto();
                     updateDensity(settings.particleDensity || 100);
                     updateOpacity(settings.particleOpacity || 1);
                     updateConnectionOpacity(settings.connectionOpacity || 0.9);
@@ -573,6 +694,7 @@
             updateGradientOpacity(gradientOpacity);
             updateGradientColors();
             toggleText(); // Initialize text display
+            toggleProfilePhoto(); // Initialize profile photo display
         }
 
         function resetSettings() {
@@ -598,25 +720,35 @@
             const colorLeft = document.getElementById('gradientColorLeft').value;
             const colorRight = document.getElementById('gradientColorRight').value;
 
-            // Create a high-quality canvas for export (2x resolution for better quality)
+            // Create a high-quality canvas for export (4x resolution for crisp quality)
             const exportCanvas = document.createElement('canvas');
-            const scale = 2; // 2x resolution for crisp export
+            const scale = 4; // 4x resolution for ultra-crisp export
             exportCanvas.width = 1584 * scale;
             exportCanvas.height = 396 * scale;
             const exportCtx = exportCanvas.getContext('2d');
             
-            // Enable high-quality rendering
+            // Enable highest quality rendering
             exportCtx.imageSmoothingEnabled = true;
             exportCtx.imageSmoothingQuality = 'high';
             exportCtx.scale(scale, scale);
 
-            // Draw background gradient with custom colors and opacity
+            // Clear the canvas first and draw background
+            exportCtx.clearRect(0, 0, 1584, 396);
+            
+            // Always fill with white base first
+            exportCtx.fillStyle = 'white';
+            exportCtx.fillRect(0, 0, 1584, 396);
+            
+            // Draw background gradient
             const gradient = exportCtx.createLinearGradient(0, 0, 1584, 396);
             const alpha = parseFloat(gradientOpacity);
             
             // Convert hex colors to RGB for opacity application
             const leftRgb = hexToRgb(colorLeft);
             const rightRgb = hexToRgb(colorRight);
+            
+            console.log('Export colors:', colorLeft, colorRight, 'Alpha:', alpha); // Debug
+            
             const middleRgb = {
                 r: Math.round((leftRgb.r + rightRgb.r) / 2),
                 g: Math.round((leftRgb.g + rightRgb.g) / 2),
@@ -626,26 +758,52 @@
             gradient.addColorStop(0, `rgba(${leftRgb.r}, ${leftRgb.g}, ${leftRgb.b}, ${alpha})`);
             gradient.addColorStop(0.5, `rgba(${middleRgb.r}, ${middleRgb.g}, ${middleRgb.b}, ${alpha})`);
             gradient.addColorStop(1, `rgba(${rightRgb.r}, ${rightRgb.g}, ${rightRgb.b}, ${alpha})`);
+            
             exportCtx.fillStyle = gradient;
             exportCtx.fillRect(0, 0, 1584, 396);
 
-            // Draw particles (scaled)
-            exportCtx.drawImage(canvas, 0, 0, 1584, 396);
+            // Render particles at high quality directly to export canvas
+            if (particleSystem) {
+                particleSystem.renderHighQuality(exportCtx, 1);
+            }
 
-            // Draw text overlay if enabled
+            // Draw text overlay if enabled with high quality
             if (showText) {
                 exportCtx.textAlign = 'center';
                 exportCtx.textBaseline = 'middle';
                 
-                // Main title
+                // Enable better text rendering
+                exportCtx.textRenderingOptimization = 'optimizeQuality';
+                
+                // Main title with shadow for better quality
                 exportCtx.fillStyle = '#8b4545';
                 exportCtx.font = 'bold 72px Inter, Arial, sans-serif';
+                exportCtx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+                exportCtx.shadowBlur = 4;
+                exportCtx.shadowOffsetX = 2;
+                exportCtx.shadowOffsetY = 2;
                 exportCtx.fillText('Max Mustermann', 792, 160);
+                
+                // Reset shadow for subtitle
+                exportCtx.shadowColor = 'transparent';
+                exportCtx.shadowBlur = 0;
+                exportCtx.shadowOffsetX = 0;
+                exportCtx.shadowOffsetY = 0;
                 
                 // Subtitle
                 exportCtx.fillStyle = '#f8fafc';
                 exportCtx.font = '32px Inter, Arial, sans-serif';
+                exportCtx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+                exportCtx.shadowBlur = 2;
+                exportCtx.shadowOffsetX = 1;
+                exportCtx.shadowOffsetY = 1;
                 exportCtx.fillText('Senior Developer', 792, 236);
+                
+                // Reset shadow
+                exportCtx.shadowColor = 'transparent';
+                exportCtx.shadowBlur = 0;
+                exportCtx.shadowOffsetX = 0;
+                exportCtx.shadowOffsetY = 0;
             }
 
             // Download with selected format and high quality
