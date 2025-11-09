@@ -160,14 +160,14 @@ body {
     padding: 10px;
     align-items: flex-start;
   }
-  
+
   /* Banner container maintains exact LinkedIn dimensions but allows scrolling */
   .banner-container {
     margin-left: 0;
     flex-shrink: 0;
     min-width: 1584px; /* Preserve exact LinkedIn banner width */
   }
-  
+
   /* Add subtle scroll indicator */
   .preview-container::after {
     content: "← Scroll to see full banner →";
@@ -210,12 +210,12 @@ body {
     margin: 10px;
     width: calc(100% - 20px);
   }
-  
+
   .controls-grid {
     grid-template-columns: 1fr;
     gap: 15px;
   }
-  
+
   .control-section {
     padding: 12px;
   }
@@ -395,17 +395,17 @@ body {
   .preview-container::-webkit-scrollbar {
     height: 6px;
   }
-  
+
   .preview-container::-webkit-scrollbar-track {
     background: #f1f5f9;
     border-radius: 3px;
   }
-  
+
   .preview-container::-webkit-scrollbar-thumb {
     background: #cbd5e1;
     border-radius: 3px;
   }
-  
+
   .preview-container::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
   }
