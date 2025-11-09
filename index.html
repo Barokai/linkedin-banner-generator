@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Banner Generator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Info Panel -->
+    <div class="info">
+        <h3>LinkedIn Banner Generator</h3>
+        <p><strong>Größe:</strong> 1584 x 396 Pixel</p>
+        <p><strong>Format:</strong> PNG/JPG</p>
+        <p><strong>Max. Größe:</strong> 8 MB</p>
+        <p><strong>Sichere Zone:</strong> Die gestrichelte Linie zeigt den sicheren Bereich für wichtige Inhalte.</p>
+        <p><strong>Anleitung:</strong> Verwenden Sie die Schaltflächen rechts zum Exportieren oder zum Ein-/Ausblenden der Hilfslinien.</p>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button onclick="exportBanner('png')">Als PNG exportieren</button>
+        <button onclick="exportBanner('jpg')">Als JPG exportieren</button>
+
+        <hr style="margin: 15px 0; border: 1px solid #422121;">
+
+        <button onclick="saveSettings()">Einstellungen speichern</button>
+        <button onclick="loadSettings()">Einstellungen laden</button>
+        <button onclick="resetSettings()">Zurücksetzen</button>
+
+        <hr style="margin: 15px 0; border: 1px solid #422121;">
+
+        <label>
+            Banner Titel:
+            <input type="text" id="bannerTitle" placeholder="Titel eingeben..."
+                   oninput="updateBannerTitle(this.value)" value="Max Mustermann">
+        </label>
+
+        <label>
+            Banner Untertitel:
+            <input type="text" id="bannerSubtitle" placeholder="Untertitel eingeben..."
+                   oninput="updateBannerSubtitle(this.value)" value="Senior Developer">
+        </label>
+
+        <hr style="margin: 15px 0; border: 1px solid #422121;">
+
+        <label>
+            <input type="checkbox" id="showText" onchange="toggleText()">
+            Text anzeigen
+        </label>
+
+        <label>
+            <input type="checkbox" id="showProfilePhoto" onchange="toggleProfilePhoto()">
+            Profilbild anzeigen
+        </label>
+
+        <label>
+            <input type="checkbox" id="showSafeZone" checked onchange="toggleSafeZone()">
+            Sichere Zone anzeigen
+        </label>
+
+        <label>
+            <input type="checkbox" id="pauseAnimation" onchange="toggleAnimation()">
+            Animation pausieren
+        </label>
+
+        <hr style="margin: 15px 0; border: 1px solid #422121;">
+
+        <label>
+            Partikel-Dichte: <span id="densityValue">100</span>
+            <input type="range" id="particleDensity" min="10" max="100" value="100" onchange="updateDensity(this.value)">
+        </label>
+
+        <label>
+            Partikel-Opacity: <span id="opacityValue">1</span>
+            <input type="range" id="particleOpacity" min="0.1" max="1" step="0.1" value="1" onchange="updateOpacity(this.value)">
+        </label>
+
+        <label>
+            Verbindungs-Opacity: <span id="connectionOpacityValue">0.9</span>
+            <input type="range" id="connectionOpacity" min="0.1" max="1" step="0.1" value="0.9" onchange="updateConnectionOpacity(this.value)">
+        </label>
+
+        <label>
+            Hintergrund-Opacity: <span id="gradientOpacityValue">1.0</span>
+            <input type="range" id="gradientOpacity" min="0.3" max="1" step="0.1" value="1.0" onchange="updateGradientOpacity(this.value)">
+        </label>
+
+        <hr style="margin: 15px 0; border: 1px solid #422121;">
+
+        <label>
+            Gradient Links:
+            <input type="color" id="gradientColorLeft" value="#c2c2c4" onchange="updateGradientColors()">
+        </label>
+
+        <label>
+            Gradient Rechts:
+            <input type="color" id="gradientColorRight" value="#454d5d" onchange="updateGradientColors()">
+        </label>
+
+        <hr style="margin: 15px 0; border: 1px solid #422121;">
+
+        <label>
+            Theme Farbe Dunkel:
+            <input type="color" id="themeDark" value="#422121" onchange="updateThemeColors()">
+        </label>
+
+        <label>
+            Theme Farbe Mittel:
+            <input type="color" id="themeMedium" value="#5a2c2c" onchange="updateThemeColors()">
+        </label>
+
+        <label>
+            Theme Farbe Hell:
+            <input type="color" id="themeLight" value="#8b4545" onchange="updateThemeColors()">
+        </label>
+    </div>
+
+    <!-- Preview Container -->
+    <div class="preview-container">
+        <!-- LinkedIn Banner -->
+        <div class="banner-container" id="bannerContainer">
+            <!-- Particle Background Canvas -->
+            <canvas id="bannerCanvas"></canvas>
+
+            <!-- Safe Zone Guide -->
+            <div class="safe-zone" id="safeZone"></div>
+
+            <!-- Banner Content -->
+            <div class="banner-content" id="bannerContent" style="display: none;">
+                <div>
+                    <h1 class="banner-title">Max Mustermann</h1>
+                    <p class="banner-subtitle">Senior Developer</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- LinkedIn Profile Photo Section -->
+        <div class="profile-section" id="profileSection" style="display: none;">
+            <div class="ph5">
+                <div class="display-flex">
+                    <div class="profile-photo-container">
+                        <div class="pv-top-card__photo-wrapper">
+                            <div class="profile-photo-placeholder" id="profilePhotoPlaceholder">
+                                👤
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+/* Reset and base styles */
+:root {
+    --primary-dark: #422121;
+    --primary-medium: #5a2c2c;
+    --primary-light: #8b4545;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: white; /* White background to prevent bleeding through */
+    color: white;
+    overflow: hidden;
+}
+
+/* LinkedIn Banner Container - Exact dimensions */
+.banner-container {
+    width: 1584px;
+    height: 396px;
+    position: relative;
+    background: linear-gradient(135deg, #c2c2c4 0%, #8a8d94 50%, #454d5d 100%);
+    overflow: hidden;
+    margin: 0 auto;
+    border: 2px solid var(--primary-dark);
+}
+
+/* Particle Canvas */
+#bannerCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* Content overlay */
+.banner-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+/* Safe zone guide (visible during design) */
+.safe-zone {
+    position: absolute;
+    top: 20px;
+    left: 100px;
+    right: 100px;
+    bottom: 20px;
+    border: 2px dashed rgba(255, 255, 255, 0.3);
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* Main title styling */
+.banner-title {
+    font-size: 72px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-medium), var(--primary-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    line-height: 1.1;
+    margin-bottom: 16px;
+}
+
+.banner-subtitle {
+    font-size: 32px;
+    color: #f8fafc;
+    font-weight: 400;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    opacity: 0.9;
+}
+
+/* Controls for banner generation */
+.controls {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.9);
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid var(--primary-dark);
+    max-height: 90vh;
+    overflow-y: auto;
+    width: 250px;
+}
+
+.controls button {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-medium));
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    margin: 5px 0;
+    display: block;
+    width: 100%;
+    transition: transform 0.2s ease;
+}
+
+.controls button:hover {
+    transform: translateY(-2px);
+}
+
+.controls label {
+    display: block;
+    margin: 10px 0 5px 0;
+    font-size: 14px;
+    color: #e2e8f0;
+}
+
+.controls input[type="checkbox"] {
+    margin-right: 8px;
+}
+
+.controls input[type="range"] {
+    width: 100%;
+    margin: 5px 0 10px 0;
+}
+
+.controls input[type="color"] {
+    width: 100%;
+    height: 30px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin: 5px 0 10px 0;
+}
+
+.controls input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--primary-dark);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    margin: 5px 0 10px 0;
+    font-size: 14px;
+}
+
+.controls input[type="text"]:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.controls hr {
+    border: none;
+    border-top: 1px solid var(--primary-dark);
+}
+
+/* Info panel */
+.info {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.8);
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid var(--primary-dark);
+    max-width: 300px;
+}
+
+.info h3 {
+    color: var(--primary-light);
+    margin-bottom: 10px;
+}
+
+.info p {
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.4;
+    margin-bottom: 8px;
+}
+
+/* LinkedIn Profile Photo Simulation */
+.profile-section {
+    width: 1584px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.ph5 {
+    padding-left: 2.4rem !important;
+}
+
+.display-flex {
+    display: flex !important;
+}
+
+.profile-photo-container {
+    margin-top: -112px;
+    z-index: 4;
+}
+
+.pv-top-card__photo-wrapper {
+    width: 160px;
+    height: 160px;
+    box-sizing: border-box;
+    background-clip: border-box;
+    border-radius: 49.9%;
+    background-color: white;
+    border: 4px solid white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    margin: auto;
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-photo-placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    font-size: 48px;
+    font-weight: 300;
+}
+
+.profile-photo-placeholder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Preview scaling for smaller screens */
+.preview-container {
+    transform-origin: top center;
+    margin: 50px auto;
+}
+
+@media (max-width: 1700px) {
+    .preview-container {
+        transform: scale(0.7);
+    }
+}
+
+@media (max-width: 1200px) {
+    .preview-container {
+        transform: scale(0.5);
+    }
+}
+
+@media (max-width: 900px) {
+    .preview-container {
+        transform: scale(0.4);
+    }
+}
