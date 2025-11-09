@@ -153,48 +153,6 @@ body {
   min-height: 200px;
 }
 
-/* Real size override for banner container */
-.preview-container.real-size {
-  overflow-x: auto;
-  padding: 10px;
-}
-
-.preview-container.real-size .banner-container {
-  transform: scale(1) !important;
-}
-
-.preview-container.real-size .profile-section {
-  transform: scale(1) !important;
-}
-
-/* Real size floating controls */
-.real-size-controls {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  z-index: 1000;
-  display: flex;
-  gap: 10px;
-}
-
-.real-size-floating-btn {
-  background: linear-gradient(135deg, var(--primary-dark), var(--primary-medium));
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 500;
-  font-size: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transition: all 0.2s ease;
-}
-
-.real-size-floating-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-}
-
 /* Controls Panel - Now positioned below preview */
 .controls {
   background: white;
@@ -299,6 +257,23 @@ body {
   outline: none;
   border-color: var(--primary-light);
   box-shadow: 0 0 0 3px rgba(139, 69, 69, 0.1);
+}
+
+/* Color Mode Explanation */
+.color-mode-explanation {
+  background: rgba(139, 69, 69, 0.1);
+  border: 1px solid rgba(139, 69, 69, 0.2);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 8px 0 12px 0;
+  font-size: 12px;
+  color: var(--primary-dark);
+  line-height: 1.4;
+}
+
+.color-mode-explanation small {
+  font-style: italic;
+  opacity: 0.8;
 }
 
 /* LinkedIn Profile Photo Simulation */

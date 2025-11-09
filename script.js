@@ -48,12 +48,147 @@ class LinkedInBannerParticleSystem {
         // Configurable properties
         this.particleOpacity = 0.3;
         this.connectionOpacity = 0.3;
+        this.useThemeColors = false; // New property for color mode
 
-        // Colors matching the theme - brighter for better visibility
-        this.colors = ['#6b4d4d', '#8b5a5a', '#5a3d3d'];
+        // Dynamic colors based on current mode
+        this.colors = this.generateParticleColors();
 
         this.init();
         this.animate();
+    }
+
+    // Generate particle colors based on current mode
+    generateParticleColors() {
+        if (this.useThemeColors) {
+            // Use theme colors for particles
+            const themeDark = document.getElementById('themeDark')?.value || '#422121';
+            const themeMedium = document.getElementById('themeMedium')?.value || '#5a2c2c';
+            const themeLight = document.getElementById('themeLight')?.value || '#8b4545';
+
+            // Convert to RGB for manipulation
+            const darkRgb = this.hexToRgb(themeDark);
+            const mediumRgb = this.hexToRgb(themeMedium);
+            const lightRgb = this.hexToRgb(themeLight);
+
+            const colors = [];
+
+            // Original theme colors
+            colors.push(themeDark);
+            colors.push(themeMedium);
+            colors.push(themeLight);
+
+            // Lighter variations for better visibility
+            const lighterDark = this.adjustBrightness(darkRgb, 1.4);
+            const lighterMedium = this.adjustBrightness(mediumRgb, 1.4);
+            const lighterLight = this.adjustBrightness(lightRgb, 1.3);
+
+            colors.push(this.rgbToHex(lighterDark));
+            colors.push(this.rgbToHex(lighterMedium));
+            colors.push(this.rgbToHex(lighterLight));
+
+            return colors;
+        } else {
+            // Use gradient colors for particles (original logic)
+            const colorLeft = document.getElementById('gradientColorLeft')?.value || '#c2c2c4';
+            const colorRight = document.getElementById('gradientColorRight')?.value || '#454d5d';
+
+            // Convert to RGB for manipulation
+            const leftRgb = this.hexToRgb(colorLeft);
+            const rightRgb = this.hexToRgb(colorRight);
+
+            // Create variations of the gradient colors for particles
+            const colors = [];
+
+            // Original left and right colors
+            colors.push(colorLeft);
+            colors.push(colorRight);
+
+            // Blended middle color
+            const middleRgb = {
+                r: Math.round((leftRgb.r + rightRgb.r) / 2),
+                g: Math.round((leftRgb.g + rightRgb.g) / 2),
+                b: Math.round((leftRgb.b + rightRgb.b) / 2)
+            };
+            colors.push(this.rgbToHex(middleRgb));
+
+            // Lighter variations for better visibility
+            const lighterLeft = this.adjustBrightness(leftRgb, 1.3);
+            const lighterRight = this.adjustBrightness(rightRgb, 1.3);
+            colors.push(this.rgbToHex(lighterLeft));
+            colors.push(this.rgbToHex(lighterRight));
+
+            return colors;
+        }
+    }
+
+    // Update particle colors when gradient colors change
+    updateParticleColors() {
+        this.colors = this.generateParticleColors();
+
+        // Update existing particles with new colors
+        this.particles.forEach(particle => {
+            particle.color = this.colors[Math.floor(Math.random() * this.colors.length)];
+        });
+    }
+
+    // Set color mode for particles
+    setColorMode(useThemeColors) {
+        this.useThemeColors = useThemeColors;
+        this.updateParticleColors();
+    }
+
+    // Get connection color based on current mode
+    getConnectionColor() {
+        if (this.useThemeColors) {
+            // Use theme medium color for connections
+            const themeMedium = document.getElementById('themeMedium')?.value || '#5a2c2c';
+            const mediumRgb = this.hexToRgb(themeMedium);
+
+            // Make it brighter for better visibility
+            const brighterRgb = this.adjustBrightness(mediumRgb, 1.5);
+            return `rgb(${brighterRgb.r}, ${brighterRgb.g}, ${brighterRgb.b})`;
+        } else {
+            // Use gradient-based connection color (original logic)
+            const colorLeft = document.getElementById('gradientColorLeft')?.value || '#c2c2c4';
+            const colorRight = document.getElementById('gradientColorRight')?.value || '#454d5d';
+
+            // Use a lighter blend of the two colors for connections
+            const leftRgb = this.hexToRgb(colorLeft);
+            const rightRgb = this.hexToRgb(colorRight);
+            const blendedRgb = {
+                r: Math.round((leftRgb.r + rightRgb.r) / 2),
+                g: Math.round((leftRgb.g + rightRgb.g) / 2),
+                b: Math.round((leftRgb.b + rightRgb.b) / 2)
+            };
+
+            // Make it brighter for better visibility
+            const brighterRgb = this.adjustBrightness(blendedRgb, 1.4);
+            return `rgb(${brighterRgb.r}, ${brighterRgb.g}, ${brighterRgb.b})`;
+        }
+    }
+
+    // Utility functions for color manipulation
+    hexToRgb(hex) {
+        const cleanHex = hex.replace('#', '');
+        const result = /^([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(cleanHex);
+        return result ? {
+            r: parseInt(result[1], 16),
+            g: parseInt(result[2], 16),
+            b: parseInt(result[3], 16)
+        } : {r: 194, g: 194, b: 196};
+    }
+
+    rgbToHex(rgb) {
+        const toHex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+        return `#${toHex(rgb.r)}${toHex(rgb.g)}${toHex(rgb.b)}`;
+    }
+
+    adjustBrightness(rgb, factor) {
+        return {
+            r: Math.max(0, Math.min(255, rgb.r * factor)),
+            g: Math.max(0, Math.min(255, rgb.g * factor)),
+            b: Math.max(0, Math.min(255, rgb.b * factor))
+        };
     }
 
     init() {
@@ -106,7 +241,7 @@ class LinkedInBannerParticleSystem {
 
                 if (distance < 120) {
                     this.ctx.beginPath();
-                    this.ctx.strokeStyle = '#b86666'; // Brighter connection lines
+                    this.ctx.strokeStyle = this.getConnectionColor(); // Dynamic connection color
                     this.ctx.globalAlpha = (120 - distance) / 120 * this.connectionOpacity;
                     this.ctx.lineWidth = 1.5; // Slightly thicker lines for better visibility
                     this.ctx.moveTo(this.particles[i].x, this.particles[i].y);
@@ -171,7 +306,7 @@ class LinkedInBannerParticleSystem {
 
                 if (distance < 120) {
                     ctx.beginPath();
-                    ctx.strokeStyle = '#b86666';
+                    ctx.strokeStyle = this.getConnectionColor(); // Dynamic connection color
                     ctx.globalAlpha = (120 - distance) / 120 * this.connectionOpacity;
                     ctx.lineWidth = 1.5; // Don't scale line width, use normal size
                     ctx.moveTo(this.particles[i].x, this.particles[i].y);
@@ -263,7 +398,8 @@ function autoSaveSettings() {
             gradientColorRight: document.getElementById('gradientColorRight').value,
             themeDark: document.getElementById('themeDark').value,
             themeMedium: document.getElementById('themeMedium').value,
-            themeLight: document.getElementById('themeLight').value
+            themeLight: document.getElementById('themeLight').value,
+            useThemeColorsForParticles: document.getElementById('useThemeColorsForParticles').checked
         };
         localStorage.setItem('linkedinBannerSettings', JSON.stringify(settings));
     }, 500);
@@ -316,6 +452,12 @@ function updateGradientColors() {
     const middleColor = `rgb(${middleRgb.r}, ${middleRgb.g}, ${middleRgb.b})`;
 
     bannerContainer.style.background = `linear-gradient(135deg, ${colorLeft} 0%, ${middleColor} 50%, ${colorRight} 100%)`;
+
+    // Update particle colors only if gradient mode is active
+    if (particleSystem && !particleSystem.useThemeColors) {
+        particleSystem.updateParticleColors();
+    }
+
     autoSaveSettings();
 }
 
@@ -332,7 +474,32 @@ function updateThemeColors() {
     // Update banner text display
     BannerConfig.updateBannerText();
 
+    // Update particle colors if theme color mode is active
+    if (particleSystem && particleSystem.useThemeColors) {
+        particleSystem.updateParticleColors();
+    }
+
     // Save theme settings
+    autoSaveSettings();
+}
+
+// Toggle between gradient and theme colors for particles
+function toggleParticleColorMode() {
+    const checkbox = document.getElementById('useThemeColorsForParticles');
+    const explanation = document.getElementById('colorModeExplanation');
+    const useThemeColors = checkbox.checked;
+
+    if (particleSystem) {
+        particleSystem.setColorMode(useThemeColors);
+    }
+
+    // Update explanation text
+    if (useThemeColors) {
+        explanation.innerHTML = '<small>Partikel verwenden die Theme-Farben. Hintergrund behält seine Gradient-Farben.</small>';
+    } else {
+        explanation.innerHTML = '<small>Partikel verwenden Farben basierend auf dem Hintergrund-Gradient.</small>';
+    }
+
     autoSaveSettings();
 }
 
@@ -360,7 +527,8 @@ function saveSettings() {
         gradientColorRight: document.getElementById('gradientColorRight').value,
         themeDark: document.getElementById('themeDark').value,
         themeMedium: document.getElementById('themeMedium').value,
-        themeLight: document.getElementById('themeLight').value
+        themeLight: document.getElementById('themeLight').value,
+        useThemeColorsForParticles: document.getElementById('useThemeColorsForParticles').checked
     };
     localStorage.setItem('linkedinBannerSettings', JSON.stringify(settings));
     alert('Einstellungen gespeichert!');
@@ -376,24 +544,26 @@ function loadSettings() {
             document.getElementById('showText').checked = settings.showText || false;
             document.getElementById('showProfilePhoto').checked = settings.showProfilePhoto || false;
             document.getElementById('particleDensity').value = settings.particleDensity || 100;
-            document.getElementById('particleOpacity').value = settings.particleOpacity || 1;
-            document.getElementById('connectionOpacity').value = settings.connectionOpacity || 0.9;
-            document.getElementById('gradientOpacity').value = settings.gradientOpacity || 1.0;
+            document.getElementById('particleOpacity').value = settings.particleOpacity || 0.5;
+            document.getElementById('connectionOpacity').value = settings.connectionOpacity || 0.5;
+            document.getElementById('gradientOpacity').value = settings.gradientOpacity || 0.65;
             document.getElementById('gradientColorLeft').value = settings.gradientColorLeft || '#c2c2c4';
             document.getElementById('gradientColorRight').value = settings.gradientColorRight || '#454d5d';
             document.getElementById('themeDark').value = settings.themeDark || '#422121';
             document.getElementById('themeMedium').value = settings.themeMedium || '#5a2c2c';
             document.getElementById('themeLight').value = settings.themeLight || '#8b4545';
+            document.getElementById('useThemeColorsForParticles').checked = settings.useThemeColorsForParticles || false;
 
             // Apply the loaded settings
             toggleText();
             toggleProfilePhoto();
             updateDensity(settings.particleDensity || 100);
-            updateOpacity(settings.particleOpacity || 1);
-            updateConnectionOpacity(settings.connectionOpacity || 0.9);
-            updateGradientOpacity(settings.gradientOpacity || 1.0);
+            updateOpacity(settings.particleOpacity || 0.5);
+            updateConnectionOpacity(settings.connectionOpacity || 0.5);
+            updateGradientOpacity(settings.gradientOpacity || 0.65);
             updateGradientColors();
             updateThemeColors();
+            toggleParticleColorMode(); // Apply particle color mode
         } catch (e) {
             console.error('Error loading settings:', e);
             initializeFromHtmlDefaults();
@@ -419,6 +589,7 @@ function initializeFromHtmlDefaults() {
     updateThemeColors();
     toggleText(); // Initialize text display
     toggleProfilePhoto(); // Initialize profile photo display
+    toggleParticleColorMode(); // Initialize particle color mode
 }
 
 function resetSettings() {
@@ -574,46 +745,15 @@ function toggleAnimation() {
     }
 }
 
-function toggleRealSize() {
-    const previewContainer = document.getElementById('bannerContainer').parentElement;
-    const toggleButton = document.getElementById('realSizeToggle');
-    const floatingControls = document.getElementById('realSizeControls');
-
-    if (previewContainer.classList.contains('real-size')) {
-        // Switch back to responsive scale
-        previewContainer.classList.remove('real-size');
-        toggleButton.textContent = 'Originalgröße anzeigen';
-        floatingControls.style.display = 'none';
-
-        // Scroll back to top of preview smoothly
-        previewContainer.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center'
-        });
-    } else {
-        // Switch to real size (1:1 scale)
-        previewContainer.classList.add('real-size');
-        toggleButton.textContent = 'Responsive Ansicht';
-        floatingControls.style.display = 'block';
-
-        // Small delay to let the transform apply, then scroll to controls
-        setTimeout(() => {
-            const controlsSection = document.querySelector('.controls');
-            controlsSection.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-        }, 100);
-    }
-}
-
 // Keyboard shortcuts
 document.addEventListener('keydown', (e) => {
     if (e.ctrlKey && e.key === 's') {
         e.preventDefault();
         exportBanner();
     }
-    if (e.key === ' ') {
+
+    // Only handle space bar if user is not typing in input fields
+    if (e.key === ' ' && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
         e.preventDefault();
         document.getElementById('pauseAnimation').click();
     }
