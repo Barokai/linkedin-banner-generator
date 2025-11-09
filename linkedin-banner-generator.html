@@ -217,7 +217,7 @@
             align-items: center;
             justify-content: center;
             color: #6b7280;
-            font-size: 48px;
+            font-size: 140px;
             font-weight: 300;
         }
 
@@ -237,17 +237,26 @@
             .preview-container {
                 transform: scale(0.7);
             }
+            .profile-photo-container {
+                margin-top: -78px; /* -112px * 0.7 */
+            }
         }
 
         @media (max-width: 1200px) {
             .preview-container {
                 transform: scale(0.5);
             }
+            .profile-photo-container {
+                margin-top: -56px; /* -112px * 0.5 */
+            }
         }
 
         @media (max-width: 900px) {
             .preview-container {
                 transform: scale(0.4);
+            }
+            .profile-photo-container {
+                margin-top: -45px; /* -112px * 0.4 */
             }
         }
     </style>
@@ -267,64 +276,64 @@
         <div class="controls">
             <button onclick="exportBanner('png')">Als PNG exportieren</button>
             <button onclick="exportBanner('jpg')">Als JPG exportieren</button>
-            
+
             <hr style="margin: 15px 0; border: 1px solid #422121;">
-            
+
             <button onclick="saveSettings()">Einstellungen speichern</button>
             <button onclick="loadSettings()">Einstellungen laden</button>
             <button onclick="resetSettings()">Zurücksetzen</button>
-            
+
             <hr style="margin: 15px 0; border: 1px solid #422121;">
-            
+
             <label>
                 <input type="checkbox" id="showText" onchange="toggleText()">
                 Text anzeigen
             </label>
-            
+
             <label>
                 <input type="checkbox" id="showProfilePhoto" onchange="toggleProfilePhoto()">
                 Profilbild anzeigen
             </label>
-            
+
             <label>
                 <input type="checkbox" id="showSafeZone" checked onchange="toggleSafeZone()">
                 Sichere Zone anzeigen
             </label>
-            
+
             <label>
                 <input type="checkbox" id="pauseAnimation" onchange="toggleAnimation()">
                 Animation pausieren
             </label>
-            
+
             <hr style="margin: 15px 0; border: 1px solid #422121;">
-            
+
             <label>
                 Partikel-Dichte: <span id="densityValue">100</span>
                 <input type="range" id="particleDensity" min="10" max="100" value="100" onchange="updateDensity(this.value)">
             </label>
-            
+
             <label>
                 Partikel-Opacity: <span id="opacityValue">1</span>
                 <input type="range" id="particleOpacity" min="0.1" max="1" step="0.1" value="1" onchange="updateOpacity(this.value)">
             </label>
-            
+
             <label>
                 Verbindungs-Opacity: <span id="connectionOpacityValue">0.9</span>
                 <input type="range" id="connectionOpacity" min="0.1" max="1" step="0.1" value="0.9" onchange="updateConnectionOpacity(this.value)">
             </label>
-            
+
             <label>
                 Hintergrund-Opacity: <span id="gradientOpacityValue">1.0</span>
                 <input type="range" id="gradientOpacity" min="0.3" max="1" step="0.1" value="1.0" onchange="updateGradientOpacity(this.value)">
             </label>
-            
+
             <hr style="margin: 15px 0; border: 1px solid #422121;">
-            
+
             <label>
                 Gradient Links:
                 <input type="color" id="gradientColorLeft" value="#c2c2c4" onchange="updateGradientColors()">
             </label>
-            
+
             <label>
                 Gradient Rechts:
                 <input type="color" id="gradientColorRight" value="#454d5d" onchange="updateGradientColors()">
@@ -335,10 +344,10 @@
         <div class="banner-container" id="bannerContainer">
             <!-- Particle Background Canvas -->
             <canvas id="bannerCanvas"></canvas>
-            
+
             <!-- Safe Zone Guide -->
             <div class="safe-zone" id="safeZone"></div>
-            
+
             <!-- Banner Content -->
             <div class="banner-content" id="bannerContent" style="display: none;">
                 <div>
@@ -347,7 +356,7 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- LinkedIn Profile Photo Section -->
         <div class="profile-section" id="profileSection" style="display: none;">
             <div class="ph5">
@@ -390,7 +399,7 @@
                 // Set canvas to exact LinkedIn banner dimensions
                 this.canvas.width = 1584;
                 this.canvas.height = 396;
-                
+
                 this.particles = [];
 
                 for (let i = 0; i < this.numberOfParticles; i++) {
@@ -416,7 +425,7 @@
 
             updateParticle(particle) {
                 if (this.isPaused) return;
-                
+
                 particle.x += particle.speedX;
                 particle.y += particle.speedY;
 
@@ -491,7 +500,7 @@
             // High-quality rendering method for export (DON'T clear - background already drawn)
             renderHighQuality(ctx, scale = 1) {
                 // DON'T clear the canvas - background is already drawn
-                
+
                 // Draw connections with higher quality
                 for (let i = 0; i < this.particles.length; i++) {
                     for (let j = i + 1; j < this.particles.length; j++) {
@@ -519,7 +528,7 @@
                     ctx.globalAlpha = particle.opacity;
                     ctx.fill();
                 });
-                
+
                 // Reset global alpha
                 ctx.globalAlpha = 1.0;
             }
@@ -532,7 +541,7 @@
             const initialDensity = document.getElementById('particleDensity').value;
             particleSystem = new LinkedInBannerParticleSystem();
             particleSystem.updateDensity(initialDensity); // Set to HTML default
-            
+
             // Then load saved settings (which may override defaults)
             loadSettings();
         });
@@ -605,7 +614,7 @@
             const colorLeft = document.getElementById('gradientColorLeft').value;
             const colorRight = document.getElementById('gradientColorRight').value;
             const bannerContainer = document.getElementById('bannerContainer');
-            
+
             // Create middle color by blending left and right
             const leftRgb = hexToRgb(colorLeft);
             const rightRgb = hexToRgb(colorRight);
@@ -615,7 +624,7 @@
                 b: Math.round((leftRgb.b + rightRgb.b) / 2)
             };
             const middleColor = `rgb(${middleRgb.r}, ${middleRgb.g}, ${middleRgb.b})`;
-            
+
             bannerContainer.style.background = `linear-gradient(135deg, ${colorLeft} 0%, ${middleColor} 50%, ${colorRight} 100%)`;
             autoSaveSettings();
         }
@@ -649,11 +658,11 @@
 
         function loadSettings() {
             const saved = localStorage.getItem('linkedinBannerSettings');
-            
+
             if (saved) {
                 try {
                     const settings = JSON.parse(saved);
-                    
+
                     document.getElementById('showText').checked = settings.showText || false;
                     document.getElementById('showProfilePhoto').checked = settings.showProfilePhoto || false;
                     document.getElementById('particleDensity').value = settings.particleDensity || 100;
@@ -687,7 +696,7 @@
             const particleOpacity = document.getElementById('particleOpacity').value;
             const connectionOpacity = document.getElementById('connectionOpacity').value;
             const gradientOpacity = document.getElementById('gradientOpacity').value;
-            
+
             updateDensity(density);
             updateOpacity(particleOpacity);
             updateConnectionOpacity(connectionOpacity);
@@ -708,12 +717,12 @@
         function exportBanner(format = 'png') {
             const canvas = document.getElementById('bannerCanvas');
             const bannerContainer = document.getElementById('bannerContainer');
-            
+
             // Temporarily hide safe zone
             const safeZone = document.getElementById('safeZone');
             const wasVisible = safeZone.style.display !== 'none';
             safeZone.style.display = 'none';
-            
+
             // Check if text should be included
             const showText = document.getElementById('showText').checked;
             const gradientOpacity = document.getElementById('gradientOpacity').value;
@@ -726,7 +735,7 @@
             exportCanvas.width = 1584 * scale;
             exportCanvas.height = 396 * scale;
             const exportCtx = exportCanvas.getContext('2d');
-            
+
             // Enable highest quality rendering
             exportCtx.imageSmoothingEnabled = true;
             exportCtx.imageSmoothingQuality = 'high';
@@ -734,31 +743,31 @@
 
             // Clear the canvas first and draw background
             exportCtx.clearRect(0, 0, 1584, 396);
-            
+
             // Always fill with white base first
             exportCtx.fillStyle = 'white';
             exportCtx.fillRect(0, 0, 1584, 396);
-            
+
             // Draw background gradient
             const gradient = exportCtx.createLinearGradient(0, 0, 1584, 396);
             const alpha = parseFloat(gradientOpacity);
-            
+
             // Convert hex colors to RGB for opacity application
             const leftRgb = hexToRgb(colorLeft);
             const rightRgb = hexToRgb(colorRight);
-            
+
             console.log('Export colors:', colorLeft, colorRight, 'Alpha:', alpha); // Debug
-            
+
             const middleRgb = {
                 r: Math.round((leftRgb.r + rightRgb.r) / 2),
                 g: Math.round((leftRgb.g + rightRgb.g) / 2),
                 b: Math.round((leftRgb.b + rightRgb.b) / 2)
             };
-            
+
             gradient.addColorStop(0, `rgba(${leftRgb.r}, ${leftRgb.g}, ${leftRgb.b}, ${alpha})`);
             gradient.addColorStop(0.5, `rgba(${middleRgb.r}, ${middleRgb.g}, ${middleRgb.b}, ${alpha})`);
             gradient.addColorStop(1, `rgba(${rightRgb.r}, ${rightRgb.g}, ${rightRgb.b}, ${alpha})`);
-            
+
             exportCtx.fillStyle = gradient;
             exportCtx.fillRect(0, 0, 1584, 396);
 
@@ -771,10 +780,10 @@
             if (showText) {
                 exportCtx.textAlign = 'center';
                 exportCtx.textBaseline = 'middle';
-                
+
                 // Enable better text rendering
                 exportCtx.textRenderingOptimization = 'optimizeQuality';
-                
+
                 // Main title with shadow for better quality
                 exportCtx.fillStyle = '#8b4545';
                 exportCtx.font = 'bold 72px Inter, Arial, sans-serif';
@@ -783,13 +792,13 @@
                 exportCtx.shadowOffsetX = 2;
                 exportCtx.shadowOffsetY = 2;
                 exportCtx.fillText('Max Mustermann', 792, 160);
-                
+
                 // Reset shadow for subtitle
                 exportCtx.shadowColor = 'transparent';
                 exportCtx.shadowBlur = 0;
                 exportCtx.shadowOffsetX = 0;
                 exportCtx.shadowOffsetY = 0;
-                
+
                 // Subtitle
                 exportCtx.fillStyle = '#f8fafc';
                 exportCtx.font = '32px Inter, Arial, sans-serif';
@@ -798,7 +807,7 @@
                 exportCtx.shadowOffsetX = 1;
                 exportCtx.shadowOffsetY = 1;
                 exportCtx.fillText('Senior Developer', 792, 236);
-                
+
                 // Reset shadow
                 exportCtx.shadowColor = 'transparent';
                 exportCtx.shadowBlur = 0;
@@ -809,7 +818,7 @@
             // Download with selected format and high quality
             const mimeType = format === 'jpg' ? 'image/jpeg' : 'image/png';
             const quality = format === 'jpg' ? 0.95 : undefined; // High quality for JPG
-            
+
             exportCanvas.toBlob((blob) => {
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');

@@ -574,6 +574,39 @@ function toggleAnimation() {
     }
 }
 
+function toggleRealSize() {
+    const previewContainer = document.getElementById('bannerContainer').parentElement;
+    const toggleButton = document.getElementById('realSizeToggle');
+    const floatingControls = document.getElementById('realSizeControls');
+
+    if (previewContainer.classList.contains('real-size')) {
+        // Switch back to responsive scale
+        previewContainer.classList.remove('real-size');
+        toggleButton.textContent = 'Originalgröße anzeigen';
+        floatingControls.style.display = 'none';
+
+        // Scroll back to top of preview smoothly
+        previewContainer.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+        });
+    } else {
+        // Switch to real size (1:1 scale)
+        previewContainer.classList.add('real-size');
+        toggleButton.textContent = 'Responsive Ansicht';
+        floatingControls.style.display = 'block';
+
+        // Small delay to let the transform apply, then scroll to controls
+        setTimeout(() => {
+            const controlsSection = document.querySelector('.controls');
+            controlsSection.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }, 100);
+    }
+}
+
 // Keyboard shortcuts
 document.addEventListener('keydown', (e) => {
     if (e.ctrlKey && e.key === 's') {
