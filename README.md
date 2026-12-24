@@ -21,6 +21,7 @@ Plain HTML, CSS and JavaScript without a build step:
 - `index.html`: page and controls
 - `styles.css`: styling
 - `script.js`: particle animation, settings and export
+- `version.js`: version number and date; changes are listed in the [changelog](CHANGELOG.md)
 
 Preview it with any static server, e.g. `npx http-server`. Every push to `main` is published to GitHub Pages by
 `.github/workflows/pages.yml`.

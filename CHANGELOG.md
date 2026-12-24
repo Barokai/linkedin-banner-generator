@@ -1,0 +1,33 @@
+# Changelog
+
+<!--
+Written for the people using the tool, hence in English and without internals (tooling, refactoring): those are in the
+git history.
+Newest first. Headings: "## 1.2.3 – YYYY-MM-DD", the same version and date as in version.js (CI checks it).
+One bullet per change that users notice, optionally starting with "**Topic:**".
+-->
+
+## 2.2.1 – 2026-12-24
+
+- **Fixed:** A cleared title or subtitle stays empty after a reload, and a single line is centered on the banner.
+- **Display options:** The safe zone and the paused animation are remembered.
+- **Export:** Without a title, the file is called `linkedin-banner`.
+- **Updates:** After an update, the browser no longer mixes old and new files.
+
+## 2.2.0 – 2026-12-24
+
+- **Text:** Title and subtitle are shown on the banner by default, with neutral sample text.
+- **New address:** The tool moved to <https://barokai.github.io/linkedin-banner-generator/>.
+
+## 2.1.0 – 2025-11-09
+
+- **Particle colors:** Particles can use the theme colors instead of the background gradient.
+- **Mobile:** The banner preview scrolls horizontally at its full size.
+
+## 2.0.0 – 2025-11-04
+
+- **Profile photo:** A placeholder shows which part of the banner your photo covers.
+
+## 1.0.0 – 2025-11-04
+
+- **First version:** Banner with an animated particle background and export.
