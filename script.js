@@ -26,8 +26,9 @@ const BannerConfig = {
         if (saved) {
             try {
                 const config = JSON.parse(saved);
-                this.title = config.title || this.title;
-                this.subtitle = config.subtitle || this.subtitle;
+                // An emptied text stays empty, only a missing value falls back to the sample
+                this.title = config.title ?? this.title;
+                this.subtitle = config.subtitle ?? this.subtitle;
             } catch (e) {
                 console.error('Error loading banner config:', e);
             }
@@ -387,21 +388,7 @@ function autoSaveSettings() {
     // Debounced auto-save to prevent excessive localStorage writes
     clearTimeout(window.autoSaveTimer);
     window.autoSaveTimer = setTimeout(() => {
-        const settings = {
-            showBannerText: document.getElementById('showText').checked,
-            showProfilePhoto: document.getElementById('showProfilePhoto').checked,
-            particleDensity: document.getElementById('particleDensity').value,
-            particleOpacity: document.getElementById('particleOpacity').value,
-            connectionOpacity: document.getElementById('connectionOpacity').value,
-            gradientOpacity: document.getElementById('gradientOpacity').value,
-            gradientColorLeft: document.getElementById('gradientColorLeft').value,
-            gradientColorRight: document.getElementById('gradientColorRight').value,
-            themeDark: document.getElementById('themeDark').value,
-            themeMedium: document.getElementById('themeMedium').value,
-            themeLight: document.getElementById('themeLight').value,
-            useThemeColorsForParticles: document.getElementById('useThemeColorsForParticles').checked
-        };
-        localStorage.setItem('linkedinBannerSettings', JSON.stringify(settings));
+        localStorage.setItem('linkedinBannerSettings', JSON.stringify(collectSettings()));
     }, 500);
 }
 
@@ -515,10 +502,12 @@ function hexToRgb(hex) {
 }
 
 // Local Storage functions
-function saveSettings() {
-    const settings = {
+function collectSettings() {
+    return {
         showBannerText: document.getElementById('showText').checked,
         showProfilePhoto: document.getElementById('showProfilePhoto').checked,
+        showSafeZone: document.getElementById('showSafeZone').checked,
+        pauseAnimation: document.getElementById('pauseAnimation').checked,
         particleDensity: document.getElementById('particleDensity').value,
         particleOpacity: document.getElementById('particleOpacity').value,
         connectionOpacity: document.getElementById('connectionOpacity').value,
@@ -530,7 +519,10 @@ function saveSettings() {
         themeLight: document.getElementById('themeLight').value,
         useThemeColorsForParticles: document.getElementById('useThemeColorsForParticles').checked
     };
-    localStorage.setItem('linkedinBannerSettings', JSON.stringify(settings));
+}
+
+function saveSettings() {
+    localStorage.setItem('linkedinBannerSettings', JSON.stringify(collectSettings()));
     alert('Einstellungen gespeichert!');
 }
 
@@ -544,6 +536,8 @@ function loadSettings() {
             // The former key showText is ignored: it was auto-saved as false on every visit, when off was the default
             document.getElementById('showText').checked = settings.showBannerText ?? true;
             document.getElementById('showProfilePhoto').checked = settings.showProfilePhoto || false;
+            document.getElementById('showSafeZone').checked = settings.showSafeZone ?? true;
+            document.getElementById('pauseAnimation').checked = settings.pauseAnimation ?? false;
             document.getElementById('particleDensity').value = settings.particleDensity || 100;
             document.getElementById('particleOpacity').value = settings.particleOpacity || 0.5;
             document.getElementById('connectionOpacity').value = settings.connectionOpacity || 0.5;
@@ -558,6 +552,8 @@ function loadSettings() {
             // Apply the loaded settings
             toggleText();
             toggleProfilePhoto();
+            toggleSafeZone();
+            toggleAnimation();
             updateDensity(settings.particleDensity || 100);
             updateOpacity(settings.particleOpacity || 0.5);
             updateConnectionOpacity(settings.connectionOpacity || 0.5);
@@ -590,6 +586,8 @@ function initializeFromHtmlDefaults() {
     updateThemeColors();
     toggleText(); // Initialize text display
     toggleProfilePhoto(); // Initialize profile photo display
+    toggleSafeZone(); // Initialize safe zone display
+    toggleAnimation(); // Initialize animation state
     toggleParticleColorMode(); // Initialize particle color mode
 }
 
@@ -666,6 +664,11 @@ function exportBanner(format = 'png') {
 
     // Draw text overlay if enabled with high quality
     if (showText) {
+        // A single line is centered vertically, like in the preview
+        const hasBothLines = BannerConfig.title.trim() !== '' && BannerConfig.subtitle.trim() !== '';
+        const titleY = hasBothLines ? 160 : 198;
+        const subtitleY = hasBothLines ? 236 : 198;
+
         exportCtx.textAlign = 'center';
         exportCtx.textBaseline = 'middle';
 
@@ -679,7 +682,7 @@ function exportBanner(format = 'png') {
         exportCtx.shadowBlur = 4;
         exportCtx.shadowOffsetX = 2;
         exportCtx.shadowOffsetY = 2;
-        exportCtx.fillText(BannerConfig.title, 792, 160);
+        exportCtx.fillText(BannerConfig.title, 792, titleY);
 
         // Reset shadow for subtitle
         exportCtx.shadowColor = 'transparent';
@@ -694,7 +697,7 @@ function exportBanner(format = 'png') {
         exportCtx.shadowBlur = 2;
         exportCtx.shadowOffsetX = 1;
         exportCtx.shadowOffsetY = 1;
-        exportCtx.fillText(BannerConfig.subtitle, 792, 236);
+        exportCtx.fillText(BannerConfig.subtitle, 792, subtitleY);
 
         // Reset shadow
         exportCtx.shadowColor = 'transparent';
@@ -711,7 +714,8 @@ function exportBanner(format = 'png') {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `linkedin-banner-${BannerConfig.title.toLowerCase().replace(/\s+/g, '-')}.${format}`;
+        const titleSlug = BannerConfig.title.trim().toLowerCase().replace(/\s+/g, '-');
+        a.download = `${titleSlug ? `linkedin-banner-${titleSlug}` : 'linkedin-banner'}.${format}`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -733,6 +737,7 @@ function toggleSafeZone() {
     const safeZone = document.getElementById('safeZone');
     const checkbox = document.getElementById('showSafeZone');
     safeZone.style.display = checkbox.checked ? 'block' : 'none';
+    autoSaveSettings();
 }
 
 function toggleAnimation() {
@@ -744,6 +749,7 @@ function toggleAnimation() {
             particleSystem.resume();
         }
     }
+    autoSaveSettings();
 }
 
 // Keyboard shortcuts

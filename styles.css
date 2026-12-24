@@ -90,7 +90,11 @@ body {
   background-clip: text;
   text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
   line-height: 1.1;
-  margin-bottom: 16px;
+}
+
+/* Gap only between two lines, so that a single line stays centered */
+.banner-title:not(:empty) + .banner-subtitle:not(:empty) {
+  margin-top: 16px;
 }
 
 .banner-subtitle {
