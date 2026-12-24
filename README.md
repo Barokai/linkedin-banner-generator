@@ -8,7 +8,7 @@ user interface is in German.
 ## Features
 
 - Live preview with the safe zone and an optional profile photo placeholder
-- Optional title and subtitle on the banner
+- Title and subtitle on the banner, shown by default and can be switched off
 - Particle density, opacity and connections, background gradient and theme colors
 - Export as PNG or JPG
 - Settings are kept in the browser's local storage; nothing is sent to a server
