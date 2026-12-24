@@ -388,7 +388,7 @@ function autoSaveSettings() {
     clearTimeout(window.autoSaveTimer);
     window.autoSaveTimer = setTimeout(() => {
         const settings = {
-            showText: document.getElementById('showText').checked,
+            showBannerText: document.getElementById('showText').checked,
             showProfilePhoto: document.getElementById('showProfilePhoto').checked,
             particleDensity: document.getElementById('particleDensity').value,
             particleOpacity: document.getElementById('particleOpacity').value,
@@ -517,7 +517,7 @@ function hexToRgb(hex) {
 // Local Storage functions
 function saveSettings() {
     const settings = {
-        showText: document.getElementById('showText').checked,
+        showBannerText: document.getElementById('showText').checked,
         showProfilePhoto: document.getElementById('showProfilePhoto').checked,
         particleDensity: document.getElementById('particleDensity').value,
         particleOpacity: document.getElementById('particleOpacity').value,
@@ -541,7 +541,8 @@ function loadSettings() {
         try {
             const settings = JSON.parse(saved);
 
-            document.getElementById('showText').checked = settings.showText || false;
+            // The former key showText is ignored: it was auto-saved as false on every visit, when off was the default
+            document.getElementById('showText').checked = settings.showBannerText ?? true;
             document.getElementById('showProfilePhoto').checked = settings.showProfilePhoto || false;
             document.getElementById('particleDensity').value = settings.particleDensity || 100;
             document.getElementById('particleOpacity').value = settings.particleOpacity || 0.5;
