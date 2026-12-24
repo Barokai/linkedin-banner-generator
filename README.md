@@ -1,0 +1,30 @@
+# LinkedIn Banner Generator
+
+Creates LinkedIn profile banners (1584 x 396 pixels) with an animated particle background, right in the browser. The
+user interface is in German.
+
+**Live:** <https://barokai.github.io/linkedin-banner-generator/>
+
+## Features
+
+- Live preview with the safe zone and an optional profile photo placeholder
+- Optional title and subtitle on the banner
+- Particle density, opacity and connections, background gradient and theme colors
+- Export as PNG or JPG
+- Settings are kept in the browser's local storage; nothing is sent to a server
+
+## Development
+
+Plain HTML, CSS and JavaScript without a build step:
+
+- `index.html`: page and controls
+- `styles.css`: styling
+- `script.js`: particle animation, settings and export
+
+Preview it with any static server, e.g. `npx http-server`. Every push to `main` is published to GitHub Pages by
+`.github/workflows/pages.yml`.
+
+## License
+
+[MIT](LICENSE). The particle animation is based on a
+[pen by Bogdan Sandu](https://codepen.io/bogdansandu/pen/bNGrzKV), also under the MIT License.
