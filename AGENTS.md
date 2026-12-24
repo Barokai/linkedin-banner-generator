@@ -9,8 +9,8 @@ Static single-page tool, no build step, no package manager. Hand-written HTML/CS
 
 ## Deploy on push
 
-`.github/workflows/pages.yml` publishes the repo to <https://barokai.github.io/linkedin-banner-generator/> on every
-push to `main`. Merging to `main` is publishing.
+`.github/workflows/pages.yml` publishes the repo to <https://barokai.github.io/linkedin-banner-generator/> on every push
+to `main`. Merging to `main` is publishing.
 
 ## Preview and test
 
@@ -29,9 +29,13 @@ saving, loading and resetting settings, and the PNG and JPG export (1584 x 396 p
 
 ## Commits and pull requests
 
-- Conventional Commits: `type(scope): subject`, English, imperative, no trailing period, first line max 72 characters. The scope is optional.
-- Types: `feat` (new capability), `fix` (bug, security, runtime dependency update), `docs`, `refactor`, `perf`, `test`, `build` (toolchain, dev dependencies), `ci` (workflows, Renovate config), `style`, `revert`. Avoid `chore`; use it only if no other type fits.
+- Conventional Commits: `type(scope): subject`, English, imperative, no trailing period, first line max 72 characters.
+  The scope is optional.
+- Types: `feat` (new capability), `fix` (bug, security, runtime dependency update), `docs`, `refactor`, `perf`, `test`,
+  `build` (toolchain, dev dependencies), `ci` (workflows, Renovate config), `style`, `revert`. Avoid `chore`; use it
+  only if no other type fits.
 - Breaking change: `!` after the type or scope, e.g. `feat(api)!: drop v1`.
-- Dependency updates (Renovate): `fix(deps)` runtime, `build(deps)` dev dependencies and toolchain, `ci(deps)` GitHub Actions.
+- Dependency updates (Renovate): `fix(deps)` runtime, `build(deps)` dev dependencies and toolchain, `ci(deps)` GitHub
+  Actions.
 - The PR title becomes the squash commit on `main`, so it follows the same format.
 - PR description: compact, 2-6 lines or bullets with what and why and how it was verified. No filler sections.
