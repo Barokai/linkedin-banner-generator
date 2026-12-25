@@ -191,6 +191,23 @@ body {
   gap: 20px;
 }
 
+.control-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.control-column > .control-section {
+  flex: 1;
+}
+
+/* Two fields next to each other */
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 /* Mobile controls optimization */
 @media (max-width: 768px) {
   .controls {

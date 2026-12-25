@@ -7,6 +7,11 @@ Newest first. Headings: "## 1.2.3 – YYYY-MM-DD", the same version and date as 
 One bullet per change that users notice, optionally starting with "**Topic:**".
 -->
 
+## 2.5.1 – 2026-12-25
+
+- **Controls:** "Einstellungen" and "Export" share one column, so no card is left alone in a last row on wide screens.
+- **Text layout:** "Horizontal" and "Vertikal" sit side by side.
+
 ## 2.5.0 – 2026-12-25
 
 - **Text layout:** Place the text left, centered or right and at the top, middle or bottom, and set the line distance.
