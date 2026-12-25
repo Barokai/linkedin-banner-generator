@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LinkedIn Banner Generator</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="styles.css?v=2.5.0">
-    <script src="version.js?v=2.5.0"></script>
+    <link rel="stylesheet" href="styles.css?v=2.5.1">
+    <script src="version.js?v=2.5.1"></script>
     <script>
         // Before the first paint, so that a dark page does not flash light
         document.documentElement.dataset.theme = localStorage.getItem('linkedinBannerDesign') || 'light';
@@ -66,23 +66,26 @@
         <!-- Controls Panel -->
         <div class="controls">
             <div class="controls-grid">
-                <!-- Export Section -->
-                <div class="control-section">
-                    <h4>Export</h4>
-                    <div class="button-group">
-                        <button onclick="exportBanner('png')">Als PNG exportieren</button>
-                        <button onclick="exportBanner('jpg')">Als JPG exportieren</button>
+                <!-- One column for the two small sections -->
+                <div class="control-column">
+                    <!-- Settings Section -->
+                    <div class="control-section">
+                        <h4>Einstellungen</h4>
+                        <div class="button-group">
+                            <button onclick="saveSettings()">Speichern</button>
+                            <button onclick="loadSettings()">Laden</button>
+                            <button onclick="resetSettings()">Zurücksetzen</button>
+                            <button onclick="copyShareLink()">Link kopieren</button>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Settings Section -->
-                <div class="control-section">
-                    <h4>Einstellungen</h4>
-                    <div class="button-group">
-                        <button onclick="saveSettings()">Speichern</button>
-                        <button onclick="loadSettings()">Laden</button>
-                        <button onclick="resetSettings()">Zurücksetzen</button>
-                        <button onclick="copyShareLink()">Link kopieren</button>
+                    <!-- Export Section -->
+                    <div class="control-section">
+                        <h4>Export</h4>
+                        <div class="button-group">
+                            <button onclick="exportBanner('png')">Als PNG exportieren</button>
+                            <button onclick="exportBanner('jpg')">Als JPG exportieren</button>
+                        </div>
                     </div>
                 </div>
 
@@ -116,22 +119,24 @@
                             <option value="mono">Monospace</option>
                         </select>
                     </label>
-                    <label>
-                        Horizontal:
-                        <select id="textAlign" onchange="autoSaveSettings()">
-                            <option value="left">Links</option>
-                            <option value="center" selected>Mitte</option>
-                            <option value="right">Rechts</option>
-                        </select>
-                    </label>
-                    <label>
-                        Vertikal:
-                        <select id="textVerticalAlign" onchange="autoSaveSettings()">
-                            <option value="top">Oben</option>
-                            <option value="center" selected>Mitte</option>
-                            <option value="bottom">Unten</option>
-                        </select>
-                    </label>
+                    <div class="field-row">
+                        <label>
+                            Horizontal:
+                            <select id="textAlign" onchange="autoSaveSettings()">
+                                <option value="left">Links</option>
+                                <option value="center" selected>Mitte</option>
+                                <option value="right">Rechts</option>
+                            </select>
+                        </label>
+                        <label>
+                            Vertikal:
+                            <select id="textVerticalAlign" onchange="autoSaveSettings()">
+                                <option value="top">Oben</option>
+                                <option value="center" selected>Mitte</option>
+                                <option value="bottom">Unten</option>
+                            </select>
+                        </label>
+                    </div>
                     <label>
                         Zeilenabstand: <span id="textGapValue">24</span>
                         <input type="range" id="textGap" min="0" max="150" value="24" oninput="updateTextGap(this.value)">
@@ -240,6 +245,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=2.5.0"></script>
+    <script src="script.js?v=2.5.1"></script>
 </body>
 </html>
