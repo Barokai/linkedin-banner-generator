@@ -436,6 +436,7 @@ window.addEventListener('load', () => {
 
     // Update banner display
     BannerConfig.updateBannerText();
+    renderPresetButtons();
 
     // Initialize particle system with HTML default values first
     const initialDensity = document.getElementById('particleDensity').value;
@@ -565,6 +566,146 @@ function hexToRgb(hex) {
         g: parseInt(result[2], 16),
         b: parseInt(result[3], 16)
     } : {r: 194, g: 194, b: 196}; // Default to #c2c2c4 if parsing fails
+}
+
+// Color presets: background (left, right), theme (dark, medium, light) and particles
+const PRESETS = [
+    {name: 'Ozean', background: ['#0b1f33', '#14556b'], theme: ['#0f2f45', '#17506b', '#4fb3d9'], particles: [100, 0.5, 0.5]},
+    {name: 'Wald', background: ['#0f2418', '#2f5d43'], theme: ['#17351f', '#255235', '#7bc47f'], particles: [80, 0.5, 0.4]},
+    {name: 'Violett', background: ['#1c1233', '#4b2a73'], theme: ['#2a1a4a', '#46297a', '#b794f4'], particles: [120, 0.6, 0.5]},
+    {name: 'Sonnenuntergang', background: ['#3b1425', '#8a3b24'], theme: ['#4a1c22', '#7a2e27', '#f6ad55'], particles: [70, 0.6, 0.3]},
+    {name: 'Graphit', background: ['#111111', '#3a3a3a'], theme: ['#222222', '#3d3d3d', '#e5e5e5'], particles: [60, 0.4, 0.3]},
+    {name: 'Hell', background: ['#f8fafc', '#cbd5e1'], theme: ['#1e293b', '#334155', '#1d4ed8'], particles: [80, 0.7, 0.6], themeParticles: true}
+];
+
+const LOOK_INPUTS = ['gradientColorLeft', 'gradientColorRight', 'themeDark', 'themeMedium', 'themeLight',
+    'particleDensity', 'particleOpacity', 'connectionOpacity', 'gradientOpacity'];
+
+// Apply the colors and particle options currently in the controls
+function applyLook() {
+    const value = id => document.getElementById(id).value;
+    updateDensity(value('particleDensity'));
+    updateOpacity(value('particleOpacity'));
+    updateConnectionOpacity(value('connectionOpacity'));
+    updateGradientOpacity(value('gradientOpacity'));
+    updateGradientColors();
+    updateThemeColors();
+    toggleParticleColorMode();
+}
+
+function applyPreset(preset) {
+    const values = [...preset.background, ...preset.theme, ...preset.particles, 1];
+    LOOK_INPUTS.forEach((id, index) => document.getElementById(id).value = values[index]);
+    document.getElementById('useThemeColorsForParticles').checked = preset.themeParticles ?? false;
+    applyLook();
+}
+
+// Back to the values of the HTML, texts and display options stay
+function restoreDefaultLook() {
+    LOOK_INPUTS.forEach(id => {
+        const input = document.getElementById(id);
+        input.value = input.defaultValue;
+    });
+    document.getElementById('useThemeColorsForParticles').checked = false;
+    applyLook();
+}
+
+function renderPresetButtons() {
+    document.getElementById('presetList').append(...PRESETS.map(preset => {
+        const button = document.createElement('button');
+        button.className = 'preset';
+        button.style.background = `linear-gradient(135deg, ${preset.background.join(', ')})`;
+        if (preset.themeParticles) {
+            button.style.color = preset.theme[0];
+            button.style.textShadow = 'none';
+        }
+
+        const dot = document.createElement('span');
+        dot.className = 'preset-dot';
+        dot.style.background = preset.theme[2];
+
+        button.append(preset.name, dot);
+        button.addEventListener('click', () => applyPreset(preset));
+        return button;
+    }));
+}
+
+function rgbToHsl({r, g, b}) {
+    const max = Math.max(r, g, b) / 255;
+    const min = Math.min(r, g, b) / 255;
+    const l = (max + min) / 2;
+    const d = max - min;
+    if (d === 0) return {h: 0, s: 0, l};
+
+    const s = d / (1 - Math.abs(2 * l - 1));
+    let h;
+    if (max === r / 255) h = ((g - b) / 255 / d + 6) % 6;
+    else if (max === g / 255) h = (b - r) / 255 / d + 2;
+    else h = (r - g) / 255 / d + 4;
+    return {h: h * 60, s: Math.min(1, s), l};
+}
+
+function hslToHex(h, s, l) {
+    const channel = n => {
+        const k = (n + h / 30) % 12;
+        const value = l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+        return Math.round(value * 255).toString(16).padStart(2, '0');
+    };
+    return `#${channel(0)}${channel(8)}${channel(4)}`;
+}
+
+// Most frequent color of the image, preferring colorful ones over white, grey and black
+function mainColor(pixels) {
+    const buckets = new Map();
+    for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] < 128) continue;
+
+        const rgb = {r: pixels[i], g: pixels[i + 1], b: pixels[i + 2]};
+        const {s, l} = rgbToHsl(rgb);
+        const weight = 0.05 + s * (1 - Math.abs(2 * l - 1));
+        const key = `${rgb.r >> 5},${rgb.g >> 5},${rgb.b >> 5}`;
+        const bucket = buckets.get(key) ?? {weight: 0, count: 0, r: 0, g: 0, b: 0};
+        bucket.weight += weight;
+        bucket.count += 1;
+        bucket.r += rgb.r;
+        bucket.g += rgb.g;
+        bucket.b += rgb.b;
+        buckets.set(key, bucket);
+    }
+
+    const best = [...buckets.values()].sort((a, b) => b.weight - a.weight)[0];
+    return best && {r: best.r / best.count, g: best.g / best.count, b: best.b / best.count};
+}
+
+// Derive a dark background and matching theme colors from an image, which stays in the browser
+async function applyImageColors(input) {
+    const file = input.files[0];
+    input.value = ''; // choosing the same file again has to work
+    if (!file) return;
+
+    let color;
+    try {
+        const image = await createImageBitmap(file);
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(image, 0, 0, 64, 64);
+        color = mainColor(ctx.getImageData(0, 0, 64, 64).data);
+    } catch (e) {
+        console.error('Error reading image:', e);
+    }
+    if (!color) {
+        alert('Aus diesem Bild konnten keine Farben gelesen werden.');
+        return;
+    }
+
+    const {h, s} = rgbToHsl(color);
+    const saturation = Math.min(s, 0.6);
+    applyPreset({
+        background: [hslToHex(h, saturation, 0.1), hslToHex(h, saturation, 0.27)],
+        theme: [hslToHex(h, saturation, 0.17), hslToHex(h, saturation, 0.27), hslToHex(h, saturation, 0.68)],
+        particles: [100, 0.5, 0.5]
+    });
 }
 
 // Local Storage functions

@@ -279,6 +279,37 @@ body {
   box-shadow: 0 0 0 3px rgba(139, 69, 69, 0.1);
 }
 
+/* Color Presets */
+.preset-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* The swatch shows the background, the dot the accent color */
+.controls button.preset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.preset-dot {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+
+.preset-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
 /* Color Mode Explanation */
 .color-mode-explanation {
   background: rgba(139, 69, 69, 0.1);
