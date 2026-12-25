@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LinkedIn Banner Generator</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="styles.css?v=2.4.1">
-    <script src="version.js?v=2.4.1"></script>
+    <link rel="stylesheet" href="styles.css?v=2.5.0">
+    <script src="version.js?v=2.5.0"></script>
     <script>
         // Before the first paint, so that a dark page does not flash light
         document.documentElement.dataset.theme = localStorage.getItem('linkedinBannerDesign') || 'light';
@@ -82,6 +82,7 @@
                         <button onclick="saveSettings()">Speichern</button>
                         <button onclick="loadSettings()">Laden</button>
                         <button onclick="resetSettings()">Zurücksetzen</button>
+                        <button onclick="copyShareLink()">Link kopieren</button>
                     </div>
                 </div>
 
@@ -97,6 +98,43 @@
                         Banner Untertitel:
                         <input type="text" id="bannerSubtitle" placeholder="Untertitel eingeben..."
                                oninput="updateBannerSubtitle(this.value)" value="Senior Developer">
+                    </label>
+                </div>
+
+                <!-- Text Layout Section -->
+                <div class="control-section">
+                    <h4>Text Layout</h4>
+                    <label>
+                        Schriftart:
+                        <select id="fontFamily" onchange="autoSaveSettings()">
+                            <option value="sans" selected>Standard</option>
+                            <option value="serif">Serif (Georgia)</option>
+                            <option value="book">Buch (Palatino)</option>
+                            <option value="round">Trebuchet</option>
+                            <option value="wide">Verdana</option>
+                            <option value="condensed">Schmal</option>
+                            <option value="mono">Monospace</option>
+                        </select>
+                    </label>
+                    <label>
+                        Horizontal:
+                        <select id="textAlign" onchange="autoSaveSettings()">
+                            <option value="left">Links</option>
+                            <option value="center" selected>Mitte</option>
+                            <option value="right">Rechts</option>
+                        </select>
+                    </label>
+                    <label>
+                        Vertikal:
+                        <select id="textVerticalAlign" onchange="autoSaveSettings()">
+                            <option value="top">Oben</option>
+                            <option value="center" selected>Mitte</option>
+                            <option value="bottom">Unten</option>
+                        </select>
+                    </label>
+                    <label>
+                        Zeilenabstand: <span id="textGapValue">24</span>
+                        <input type="range" id="textGap" min="0" max="150" value="24" oninput="updateTextGap(this.value)">
                     </label>
                 </div>
 
@@ -202,6 +240,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=2.4.1"></script>
+    <script src="script.js?v=2.5.0"></script>
 </body>
 </html>

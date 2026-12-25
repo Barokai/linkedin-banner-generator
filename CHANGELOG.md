@@ -7,8 +7,12 @@ Newest first. Headings: "## 1.2.3 – YYYY-MM-DD", the same version and date as 
 One bullet per change that users notice, optionally starting with "**Topic:**".
 -->
 
-## 2.4.1 – 2026-12-25
+## 2.5.0 – 2026-12-25
 
+- **Text layout:** Place the text left, centered or right and at the top, middle or bottom, and set the line distance.
+- **Fonts:** Seven fonts to choose from.
+- **Share:** "Link kopieren" passes on colors and layout, without your texts.
+- **Color presets:** The preset in use has a border.
 - **Fixed:** Particles in theme colors stand out from the background, and the banner text stays clear of them.
 - **Icon:** The page has a favicon.
 

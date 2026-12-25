@@ -13,6 +13,8 @@ user interface is in German.
 - Particle density, opacity and connections, background gradient and theme colors
 - Color presets, or colors taken from an image of your choice (read in the browser), with a way back to the default
 - Light, dark or system page design, remembered in the browser
+- Text position (left, center, right and top, middle, bottom), line distance and a choice of device fonts
+- A link that shares colors and layout, without the texts
 - Export as PNG or JPG in 1584 x 396 pixels
 - Texts and all settings, including the display options, are kept in the browser's local storage; nothing is sent to a
   server
