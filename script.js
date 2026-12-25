@@ -64,33 +64,18 @@ class LinkedInBannerParticleSystem {
     // Generate particle colors based on current mode
     generateParticleColors() {
         if (this.useThemeColors) {
-            // Use theme colors for particles
-            const themeDark = document.getElementById('themeDark')?.value || '#422121';
-            const themeMedium = document.getElementById('themeMedium')?.value || '#5a2c2c';
-            const themeLight = document.getElementById('themeLight')?.value || '#8b4545';
+            // Mostly the accent ("Hell"), each color lightened or darkened until it stands out from the background
+            const theme = id => this.hexToRgb(document.getElementById(id).value);
+            const backgrounds = bannerBackgrounds();
+            const accent = readableColor(theme('themeLight'), backgrounds, 3);
 
-            // Convert to RGB for manipulation
-            const darkRgb = this.hexToRgb(themeDark);
-            const mediumRgb = this.hexToRgb(themeMedium);
-            const lightRgb = this.hexToRgb(themeLight);
-
-            const colors = [];
-
-            // Original theme colors
-            colors.push(themeDark);
-            colors.push(themeMedium);
-            colors.push(themeLight);
-
-            // Lighter variations for better visibility
-            const lighterDark = this.adjustBrightness(darkRgb, 1.4);
-            const lighterMedium = this.adjustBrightness(mediumRgb, 1.4);
-            const lighterLight = this.adjustBrightness(lightRgb, 1.3);
-
-            colors.push(this.rgbToHex(lighterDark));
-            colors.push(this.rgbToHex(lighterMedium));
-            colors.push(this.rgbToHex(lighterLight));
-
-            return colors;
+            return [
+                accent,
+                accent,
+                mixRgb(accent, textColor(backgrounds), 0.4),
+                readableColor(theme('themeMedium'), backgrounds, 3),
+                readableColor(theme('themeDark'), backgrounds, 3)
+            ].map(color => this.rgbToHex(color));
         } else {
             // Use gradient colors for particles (original logic)
             const colorLeft = document.getElementById('gradientColorLeft')?.value || '#1f2430';
@@ -148,13 +133,8 @@ class LinkedInBannerParticleSystem {
     // Get connection color based on current mode
     getConnectionColor() {
         if (this.useThemeColors) {
-            // Use theme medium color for connections
-            const themeMedium = document.getElementById('themeMedium')?.value || '#5a2c2c';
-            const mediumRgb = this.hexToRgb(themeMedium);
-
-            // Make it brighter for better visibility
-            const brighterRgb = this.adjustBrightness(mediumRgb, 1.5);
-            return `rgb(${brighterRgb.r}, ${brighterRgb.g}, ${brighterRgb.b})`;
+            const themeLight = this.hexToRgb(document.getElementById('themeLight').value);
+            return cssRgb(readableColor(themeLight, bannerBackgrounds(), 3));
         } else {
             // Use gradient-based connection color (original logic)
             const colorLeft = document.getElementById('gradientColorLeft')?.value || '#1f2430';
@@ -349,14 +329,21 @@ function textColor(backgrounds) {
     return worstContrast(WHITE, backgrounds) >= worstContrast(NEAR_BLACK, backgrounds) ? WHITE : NEAR_BLACK;
 }
 
-// Keep the chosen color, lightened or darkened only as far as needed to stay readable
-function readableColor(color, backgrounds) {
+// Keep the chosen color, lightened or darkened only as far as needed to reach the contrast
+function readableColor(color, backgrounds, minimum = 4.5) {
     const target = textColor(backgrounds);
     for (let amount = 0; amount < 1; amount += 0.05) {
         const candidate = mixRgb(color, target, amount);
-        if (worstContrast(candidate, backgrounds) >= 4.5) return candidate;
+        if (worstContrast(candidate, backgrounds) >= minimum) return candidate;
     }
     return target;
+}
+
+// Both ends of the background as seen on the banner, the opacity fades it towards white
+function bannerBackgrounds() {
+    const alpha = parseFloat(document.getElementById('gradientOpacity').value);
+    return ['gradientColorLeft', 'gradientColorRight'].map(
+        id => mixRgb(WHITE, hexToRgb(document.getElementById(id).value), alpha));
 }
 
 // The one renderer for preview and export
@@ -388,11 +375,14 @@ function renderBanner(ctx, particles) {
             const t = (x * BANNER_WIDTH + y * BANNER_HEIGHT) / (BANNER_WIDTH ** 2 + BANNER_HEIGHT ** 2);
             return mixRgb(WHITE, mixRgb(colorLeft, colorRight, t), alpha);
         };
-        drawBannerText(ctx, backgroundAt);
+        const outline = ctx.createLinearGradient(0, 0, BANNER_WIDTH, BANNER_HEIGHT);
+        [colorLeft, colorMiddle, colorRight].forEach(
+            (color, index) => outline.addColorStop(index / 2, cssRgb(mixRgb(WHITE, color, alpha))));
+        drawBannerText(ctx, backgroundAt, outline);
     }
 }
 
-function drawBannerText(ctx, backgroundAt) {
+function drawBannerText(ctx, backgroundAt, outline) {
     // A single line is centered vertically
     const hasBothLines = BannerConfig.title.trim() !== '' && BannerConfig.subtitle.trim() !== '';
     const themeLight = hexToRgb(document.getElementById('themeLight').value);
@@ -410,6 +400,10 @@ function drawBannerText(ctx, backgroundAt) {
         const backgrounds = [-half, 0, half].flatMap(dx => [-fitted / 2, fitted / 2].map(
             dy => backgroundAt(BANNER_WIDTH / 2 + dx, y + dy)));
 
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = fitted / 6;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(text, BANNER_WIDTH / 2, y);
         ctx.fillStyle = cssRgb(color(backgrounds));
         ctx.fillText(text, BANNER_WIDTH / 2, y);
     };
@@ -507,12 +501,15 @@ function updateConnectionOpacity(value) {
 
 function updateGradientOpacity(value) {
     document.getElementById('gradientOpacityValue').textContent = value;
+    if (particleSystem && particleSystem.useThemeColors) {
+        particleSystem.updateParticleColors();
+    }
     autoSaveSettings();
 }
 
 function updateGradientColors() {
-    // Update particle colors only if gradient mode is active
-    if (particleSystem && !particleSystem.useThemeColors) {
+    // Both color modes depend on the background
+    if (particleSystem) {
         particleSystem.updateParticleColors();
     }
 

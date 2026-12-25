@@ -23,6 +23,7 @@ Plain HTML, CSS and JavaScript without a build step:
 
 - `index.html`: page and controls
 - `styles.css`: styling
+- `favicon.svg`: page icon
 - `script.js`: banner rendering, particle animation, settings and export
 - `version.js`: version number and date; changes are listed in the [changelog](CHANGELOG.md)
 
