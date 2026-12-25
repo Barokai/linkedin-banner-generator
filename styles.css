@@ -29,19 +29,26 @@ body {
   gap: 10px;
 }
 
-/* LinkedIn Banner Container - Exact dimensions */
+/* Scales down with the window, the profile photo is sized relative to it */
+.banner-stage {
+  width: 100%;
+  max-width: 1584px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  flex-shrink: 0;
+  container-type: inline-size;
+}
+
+/* LinkedIn Banner Container. An outline instead of a border keeps the canvas at the full size */
 .banner-container {
-  width: 1584px;
-  height: 396px;
+  width: 100%;
+  aspect-ratio: 1584 / 396;
   position: relative;
-  background: linear-gradient(135deg, #c2c2c4 0%, #8a8d94 50%, #454d5d 100%);
   overflow: hidden;
-  margin: 0 auto;
-  border: 2px solid var(--primary-dark);
+  outline: 2px solid var(--primary-dark);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
   border-radius: 8px;
-  transform-origin: center center;
-  flex-shrink: 0;
 }
 
 /* Particle Canvas */
@@ -54,55 +61,16 @@ body {
   z-index: 1;
 }
 
-/* Content overlay */
-.banner-content {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
 /* Safe zone guide (visible during design) */
 .safe-zone {
   position: absolute;
-  top: 20px;
-  left: 100px;
-  right: 100px;
-  bottom: 20px;
+  top: 5.05%;
+  left: 6.31%;
+  right: 6.31%;
+  bottom: 5.05%;
   border: 2px dashed rgba(255, 255, 255, 0.3);
   z-index: 3;
   pointer-events: none;
-}
-
-/* Main title styling */
-.banner-title {
-  font-size: 72px;
-  font-weight: 700;
-  background: linear-gradient(135deg, var(--primary-dark), var(--primary-medium), var(--primary-light));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-  line-height: 1.1;
-}
-
-/* Gap only between two lines, so that a single line stays centered */
-.banner-title:not(:empty) + .banner-subtitle:not(:empty) {
-  margin-top: 16px;
-}
-
-.banner-subtitle {
-  font-size: 32px;
-  color: #f8fafc;
-  font-weight: 400;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-  opacity: 0.9;
 }
 
 /* Info panel - Now positioned above preview */
@@ -165,11 +133,9 @@ body {
     align-items: flex-start;
   }
 
-  /* Banner container maintains exact LinkedIn dimensions but allows scrolling */
-  .banner-container {
-    margin-left: 0;
-    flex-shrink: 0;
-    min-width: 1584px; /* Preserve exact LinkedIn banner width */
+  /* On narrow screens the banner keeps its full size and scrolls */
+  .banner-stage {
+    min-width: 1584px;
   }
 
   /* Add subtle scroll indicator */
@@ -330,40 +296,36 @@ body {
   opacity: 0.8;
 }
 
-/* LinkedIn Profile Photo Simulation */
+/* LinkedIn Profile Photo Simulation, sizes relative to the 1584px banner */
 .profile-section {
-  width: 1584px;
-  margin: 0 auto;
   position: relative;
-  transform-origin: center center;
-  flex-shrink: 0;
   display: flex;
   justify-content: flex-start;
 }
 
 .ph5 {
-  padding-left: 2.4rem !important;
+  padding-left: 2.42cqw;
 }
 
 .display-flex {
-  display: flex !important;
+  display: flex;
 }
 
 .profile-photo-container {
-  margin-top: -112px;
+  margin-top: -7.07cqw;
   margin-left: 0;
   z-index: 4;
   position: relative;
 }
 
 .pv-top-card__photo-wrapper {
-  width: 160px;
-  height: 160px;
+  width: 10.1cqw;
+  height: 10.1cqw;
   box-sizing: border-box;
   background-clip: border-box;
   border-radius: 49.9%;
   background-color: white;
-  border: 4px solid white;
+  border: 0.25cqw solid white;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   margin: 0;
   position: relative;
@@ -378,7 +340,7 @@ body {
   align-items: center;
   justify-content: center;
   color: #6b7280;
-  font-size: 140px;
+  font-size: 8.84cqw;
   font-weight: 300;
 }
 

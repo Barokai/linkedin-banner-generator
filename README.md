@@ -7,10 +7,11 @@ user interface is in German.
 
 ## Features
 
-- Live preview with the safe zone and an optional profile photo placeholder
-- Title and subtitle on the banner, shown by default and can be switched off; either one can be left empty
+- Live preview, drawn like the export, with the safe zone and an optional profile photo placeholder
+- Title and subtitle on the banner, shown by default and can be switched off; either one can be left empty. Text colors stay
+  readable on any background, and long texts shrink to fit
 - Particle density, opacity and connections, background gradient and theme colors
-- Export as PNG or JPG
+- Export as PNG or JPG in 1584 x 396 pixels
 - Texts and all settings, including the display options, are kept in the browser's local storage; nothing is sent to a
   server
 
@@ -20,7 +21,7 @@ Plain HTML, CSS and JavaScript without a build step:
 
 - `index.html`: page and controls
 - `styles.css`: styling
-- `script.js`: particle animation, settings and export
+- `script.js`: banner rendering, particle animation, settings and export
 - `version.js`: version number and date; changes are listed in the [changelog](CHANGELOG.md)
 
 Preview it with any static server, e.g. `npx http-server`. Every push to `main` is published to GitHub Pages by
