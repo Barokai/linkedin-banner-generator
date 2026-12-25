@@ -1,7 +1,16 @@
 // Banner size LinkedIn expects; all drawing uses these coordinates
 const BANNER_WIDTH = 1584;
 const BANNER_HEIGHT = 396;
-const BANNER_FONT = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+// Only fonts of the device, so nothing has to be downloaded
+const BANNER_FONTS = {
+    sans: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    serif: "Georgia, 'Times New Roman', serif",
+    book: "'Palatino Linotype', Palatino, 'Book Antiqua', serif",
+    round: "'Trebuchet MS', 'Lucida Grande', sans-serif",
+    wide: "Verdana, Geneva, sans-serif",
+    condensed: "'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', sans-serif",
+    mono: "Consolas, Menlo, 'Courier New', monospace"
+};
 
 // Configuration object for banner text
 const BannerConfig = {
@@ -64,33 +73,18 @@ class LinkedInBannerParticleSystem {
     // Generate particle colors based on current mode
     generateParticleColors() {
         if (this.useThemeColors) {
-            // Use theme colors for particles
-            const themeDark = document.getElementById('themeDark')?.value || '#422121';
-            const themeMedium = document.getElementById('themeMedium')?.value || '#5a2c2c';
-            const themeLight = document.getElementById('themeLight')?.value || '#8b4545';
+            // Mostly the accent ("Hell"), each color lightened or darkened until it stands out from the background
+            const theme = id => this.hexToRgb(document.getElementById(id).value);
+            const backgrounds = bannerBackgrounds();
+            const accent = readableColor(theme('themeLight'), backgrounds, 3);
 
-            // Convert to RGB for manipulation
-            const darkRgb = this.hexToRgb(themeDark);
-            const mediumRgb = this.hexToRgb(themeMedium);
-            const lightRgb = this.hexToRgb(themeLight);
-
-            const colors = [];
-
-            // Original theme colors
-            colors.push(themeDark);
-            colors.push(themeMedium);
-            colors.push(themeLight);
-
-            // Lighter variations for better visibility
-            const lighterDark = this.adjustBrightness(darkRgb, 1.4);
-            const lighterMedium = this.adjustBrightness(mediumRgb, 1.4);
-            const lighterLight = this.adjustBrightness(lightRgb, 1.3);
-
-            colors.push(this.rgbToHex(lighterDark));
-            colors.push(this.rgbToHex(lighterMedium));
-            colors.push(this.rgbToHex(lighterLight));
-
-            return colors;
+            return [
+                accent,
+                accent,
+                mixRgb(accent, textColor(backgrounds), 0.4),
+                readableColor(theme('themeMedium'), backgrounds, 3),
+                readableColor(theme('themeDark'), backgrounds, 3)
+            ].map(color => this.rgbToHex(color));
         } else {
             // Use gradient colors for particles (original logic)
             const colorLeft = document.getElementById('gradientColorLeft')?.value || '#1f2430';
@@ -148,13 +142,8 @@ class LinkedInBannerParticleSystem {
     // Get connection color based on current mode
     getConnectionColor() {
         if (this.useThemeColors) {
-            // Use theme medium color for connections
-            const themeMedium = document.getElementById('themeMedium')?.value || '#5a2c2c';
-            const mediumRgb = this.hexToRgb(themeMedium);
-
-            // Make it brighter for better visibility
-            const brighterRgb = this.adjustBrightness(mediumRgb, 1.5);
-            return `rgb(${brighterRgb.r}, ${brighterRgb.g}, ${brighterRgb.b})`;
+            const themeLight = this.hexToRgb(document.getElementById('themeLight').value);
+            return cssRgb(readableColor(themeLight, bannerBackgrounds(), 3));
         } else {
             // Use gradient-based connection color (original logic)
             const colorLeft = document.getElementById('gradientColorLeft')?.value || '#1f2430';
@@ -349,14 +338,21 @@ function textColor(backgrounds) {
     return worstContrast(WHITE, backgrounds) >= worstContrast(NEAR_BLACK, backgrounds) ? WHITE : NEAR_BLACK;
 }
 
-// Keep the chosen color, lightened or darkened only as far as needed to stay readable
-function readableColor(color, backgrounds) {
+// Keep the chosen color, lightened or darkened only as far as needed to reach the contrast
+function readableColor(color, backgrounds, minimum = 4.5) {
     const target = textColor(backgrounds);
     for (let amount = 0; amount < 1; amount += 0.05) {
         const candidate = mixRgb(color, target, amount);
-        if (worstContrast(candidate, backgrounds) >= 4.5) return candidate;
+        if (worstContrast(candidate, backgrounds) >= minimum) return candidate;
     }
     return target;
+}
+
+// Both ends of the background as seen on the banner, the opacity fades it towards white
+function bannerBackgrounds() {
+    const alpha = parseFloat(document.getElementById('gradientOpacity').value);
+    return ['gradientColorLeft', 'gradientColorRight'].map(
+        id => mixRgb(WHITE, hexToRgb(document.getElementById(id).value), alpha));
 }
 
 // The one renderer for preview and export
@@ -388,37 +384,74 @@ function renderBanner(ctx, particles) {
             const t = (x * BANNER_WIDTH + y * BANNER_HEIGHT) / (BANNER_WIDTH ** 2 + BANNER_HEIGHT ** 2);
             return mixRgb(WHITE, mixRgb(colorLeft, colorRight, t), alpha);
         };
-        drawBannerText(ctx, backgroundAt);
+        const outline = ctx.createLinearGradient(0, 0, BANNER_WIDTH, BANNER_HEIGHT);
+        [colorLeft, colorMiddle, colorRight].forEach(
+            (color, index) => outline.addColorStop(index / 2, cssRgb(mixRgb(WHITE, color, alpha))));
+        drawBannerText(ctx, backgroundAt, outline);
     }
 }
 
-function drawBannerText(ctx, backgroundAt) {
-    // A single line is centered vertically
-    const hasBothLines = BannerConfig.title.trim() !== '' && BannerConfig.subtitle.trim() !== '';
-    const themeLight = hexToRgb(document.getElementById('themeLight').value);
-    const maxWidth = 1344; // inside the safe zone
+function drawBannerText(ctx, backgroundAt, outline) {
+    const value = id => document.getElementById(id).value;
+    const themeLight = hexToRgb(value('themeLight'));
+    const align = value('textAlign');
+    const verticalAlign = value('textVerticalAlign');
+    const font = BANNER_FONTS[value('fontFamily')] ?? BANNER_FONTS.sans;
 
-    const drawLine = (text, weight, size, y, color) => {
-        if (text.trim() === '') return;
+    // Only filled lines take part in the layout
+    const lines = [
+        {text: BannerConfig.title, weight: 'bold', size: 72,
+            color: backgrounds => readableColor(themeLight, backgrounds)},
+        {text: BannerConfig.subtitle, weight: 'normal', size: 32, color: textColor}
+    ].filter(line => line.text.trim() !== '');
+    if (lines.length === 0) return;
 
-        // Shrink long texts until they fit
-        ctx.font = `${weight} ${size}px ${BANNER_FONT}`;
-        const fitted = size * Math.min(1, maxWidth / ctx.measureText(text).width);
-        ctx.font = `${weight} ${fitted}px ${BANNER_FONT}`;
+    const gap = parseInt(value('textGap'), 10);
+    const height = lines.reduce((sum, line) => sum + line.size, 0) + gap * (lines.length - 1);
+    let top = (BANNER_HEIGHT - height) / 2;
+    if (verticalAlign === 'top') top = 44;
+    if (verticalAlign === 'bottom') top = BANNER_HEIGHT - 44 - height;
 
-        const half = ctx.measureText(text).width / 2;
-        const backgrounds = [-half, 0, half].flatMap(dx => [-fitted / 2, fitted / 2].map(
-            dy => backgroundAt(BANNER_WIDTH / 2 + dx, y + dy)));
+    // Inside the safe zone. LinkedIn's profile photo covers the lower left corner
+    const left = align === 'left' && top + height > 290 ? 230 : 120;
+    const right = BANNER_WIDTH - 120;
+    const anchor = {left, center: BANNER_WIDTH / 2, right}[align];
+    const maxWidth = align === 'center' ? right - 120 : right - left;
 
-        ctx.fillStyle = cssRgb(color(backgrounds));
-        ctx.fillText(text, BANNER_WIDTH / 2, y);
-    };
-
-    ctx.textAlign = 'center';
+    ctx.textAlign = align;
     ctx.textBaseline = 'middle';
-    drawLine(BannerConfig.title, 'bold', 72, hasBothLines ? 160 : 198,
-        backgrounds => readableColor(themeLight, backgrounds));
-    drawLine(BannerConfig.subtitle, 'normal', 32, hasBothLines ? 236 : 198, textColor);
+    ctx.lineJoin = 'round';
+
+    let y = top;
+    lines.forEach(line => {
+        // Shrink long texts until they fit
+        ctx.font = `${line.weight} ${line.size}px ${font}`;
+        const size = line.size * Math.min(1, maxWidth / ctx.measureText(line.text).width);
+        line.font = `${line.weight} ${size}px ${font}`;
+        line.y = y + line.size / 2;
+        line.outlineWidth = size / 6;
+        y += line.size + gap;
+
+        ctx.font = line.font;
+        const width = ctx.measureText(line.text).width;
+        const start = anchor - {left: 0, center: width / 2, right: width}[align];
+        const backgrounds = [0, width / 2, width].flatMap(dx => [-size / 2, size / 2].map(
+            dy => backgroundAt(start + dx, line.y + dy)));
+        line.fill = cssRgb(line.color(backgrounds));
+    });
+
+    // All outlines first, so that they never cover the other line
+    ctx.strokeStyle = outline;
+    lines.forEach(line => {
+        ctx.font = line.font;
+        ctx.lineWidth = line.outlineWidth;
+        ctx.strokeText(line.text, anchor, line.y);
+    });
+    lines.forEach(line => {
+        ctx.font = line.font;
+        ctx.fillStyle = line.fill;
+        ctx.fillText(line.text, anchor, line.y);
+    });
 }
 
 // Initialize particle system and config
@@ -446,6 +479,7 @@ window.addEventListener('load', () => {
 
     // Then load saved settings (which may override defaults)
     loadSettings();
+    applySharedLink();
 });
 
 // Banner text configuration functions
@@ -473,7 +507,18 @@ function toggleProfilePhoto() {
     autoSaveSettings();
 }
 
+function updateTextGap(value) {
+    document.getElementById('textGapValue').textContent = value;
+    autoSaveSettings();
+}
+
+// The value of the HTML, also for select elements
+function defaultValue(input) {
+    return input.options ? [...input.options].find(option => option.defaultSelected).value : input.defaultValue;
+}
+
 function autoSaveSettings() {
+    updateActivePreset();
     // Debounced auto-save to prevent excessive localStorage writes
     clearTimeout(window.autoSaveTimer);
     window.autoSaveTimer = setTimeout(() => {
@@ -507,12 +552,15 @@ function updateConnectionOpacity(value) {
 
 function updateGradientOpacity(value) {
     document.getElementById('gradientOpacityValue').textContent = value;
+    if (particleSystem && particleSystem.useThemeColors) {
+        particleSystem.updateParticleColors();
+    }
     autoSaveSettings();
 }
 
 function updateGradientColors() {
-    // Update particle colors only if gradient mode is active
-    if (particleSystem && !particleSystem.useThemeColors) {
+    // Both color modes depend on the background
+    if (particleSystem) {
         particleSystem.updateParticleColors();
     }
 
@@ -569,13 +617,15 @@ const PRESETS = [
     {name: 'Ozean', background: ['#0b1f33', '#14556b'], theme: ['#0f2f45', '#17506b', '#4fb3d9'], particles: [100, 0.5, 0.5]},
     {name: 'Wald', background: ['#0f2418', '#2f5d43'], theme: ['#17351f', '#255235', '#7bc47f'], particles: [80, 0.5, 0.4]},
     {name: 'Violett', background: ['#1c1233', '#4b2a73'], theme: ['#2a1a4a', '#46297a', '#b794f4'], particles: [120, 0.6, 0.5]},
-    {name: 'Sonnenuntergang', background: ['#3b1425', '#8a3b24'], theme: ['#4a1c22', '#7a2e27', '#f6ad55'], particles: [70, 0.6, 0.3]},
+    {name: 'Abendrot', background: ['#3b1425', '#8a3b24'], theme: ['#4a1c22', '#7a2e27', '#f6ad55'], particles: [70, 0.6, 0.3]},
     {name: 'Graphit', background: ['#111111', '#3a3a3a'], theme: ['#222222', '#3d3d3d', '#e5e5e5'], particles: [60, 0.4, 0.3]},
     {name: 'Hell', background: ['#f8fafc', '#cbd5e1'], theme: ['#1e293b', '#334155', '#1d4ed8'], particles: [80, 0.7, 0.6], themeParticles: true}
 ];
 
 const LOOK_INPUTS = ['gradientColorLeft', 'gradientColorRight', 'themeDark', 'themeMedium', 'themeLight',
     'particleDensity', 'particleOpacity', 'connectionOpacity', 'gradientOpacity'];
+const LAYOUT_INPUTS = ['textAlign', 'textVerticalAlign', 'textGap', 'fontFamily'];
+const SHARED_INPUTS = [...LOOK_INPUTS, ...LAYOUT_INPUTS, 'useThemeColorsForParticles', 'showText'];
 
 // Apply the colors and particle options currently in the controls
 function applyLook() {
@@ -605,6 +655,63 @@ function restoreDefaultLook() {
     document.getElementById('useThemeColorsForParticles').checked = false;
     applyLook();
 }
+
+// Mark the preset whose colors and particle options are all still set
+function updateActivePreset() {
+    const current = [...LOOK_INPUTS.map(id => document.getElementById(id).value),
+        document.getElementById('useThemeColorsForParticles').checked];
+
+    document.querySelectorAll('.preset').forEach((button, index) => {
+        const preset = PRESETS[index];
+        const values = [...preset.background, ...preset.theme, ...preset.particles, 1, preset.themeParticles ?? false];
+        const active = values.every((value, i) => String(value) === String(current[i]));
+        button.setAttribute('aria-pressed', active);
+    });
+}
+
+// The link carries look and layout, never the texts. It uses the part after '#', which no server gets to see
+function shareLink() {
+    const params = new URLSearchParams();
+    SHARED_INPUTS.forEach(id => {
+        const input = document.getElementById(id);
+        params.set(id, input.type === 'checkbox' ? Number(input.checked) : input.value);
+    });
+    return `${location.origin}${location.pathname}#${params}`;
+}
+
+async function copyShareLink() {
+    const link = shareLink();
+    try {
+        await navigator.clipboard.writeText(link);
+        alert('Link kopiert! Er enthält Farben und Layout, aber keine Texte.');
+    } catch (e) {
+        prompt('Link zum Kopieren:', link);
+    }
+}
+
+function applySharedLink() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const shared = SHARED_INPUTS.filter(id => params.has(id));
+    if (shared.length === 0) return;
+
+    // The link is used once, a reload keeps later changes
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!confirm('Farben und Layout aus dem Link übernehmen?')) return;
+
+    shared.forEach(id => {
+        const input = document.getElementById(id);
+        const value = params.get(id);
+        if (input.type === 'checkbox') input.checked = value === '1';
+        else if (input.type === 'color' && !/^#[0-9a-f]{6}$/i.test(value)) return;
+        else if (input.options && ![...input.options].some(option => option.value === value)) return;
+        else input.value = value; // ranges keep themselves within their limits
+    });
+    updateTextGap(document.getElementById('textGap').value);
+    toggleText();
+    applyLook();
+}
+
+window.addEventListener('hashchange', applySharedLink);
 
 function renderPresetButtons() {
     document.getElementById('presetList').append(...PRESETS.map(preset => {
@@ -726,7 +833,8 @@ function collectSettings() {
         themeDark: document.getElementById('themeDark').value,
         themeMedium: document.getElementById('themeMedium').value,
         themeLight: document.getElementById('themeLight').value,
-        useThemeColorsForParticles: document.getElementById('useThemeColorsForParticles').checked
+        useThemeColorsForParticles: document.getElementById('useThemeColorsForParticles').checked,
+        ...Object.fromEntries(LAYOUT_INPUTS.map(id => [id, document.getElementById(id).value]))
     };
 }
 
@@ -757,6 +865,12 @@ function loadSettings() {
             document.getElementById('themeMedium').value = settings.themeMedium || '#5a2c2c';
             document.getElementById('themeLight').value = settings.themeLight || '#8b4545';
             document.getElementById('useThemeColorsForParticles').checked = settings.useThemeColorsForParticles || false;
+
+            LAYOUT_INPUTS.forEach(id => {
+                const input = document.getElementById(id);
+                input.value = settings[id] ?? defaultValue(input);
+            });
+            updateTextGap(document.getElementById('textGap').value);
 
             // Apply the loaded settings
             toggleText();
