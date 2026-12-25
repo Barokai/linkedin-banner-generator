@@ -10,6 +10,8 @@ One bullet per change that users notice, optionally starting with "**Topic:**".
 ## 2.4.0 – 2026-12-25
 
 - **Color presets:** Six ready-made looks for background, theme colors and particles, with a button back to the default.
+- **Dark mode:** The page follows your device's setting, in colors similar to LinkedIn's. Theme colors now only
+  change the banner.
 - **Colors from an image:** Pick a picture, for example your profile photo, to get matching colors. It is not uploaded.
 
 ## 2.3.0 – 2026-12-25

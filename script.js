@@ -523,11 +523,6 @@ function updateThemeColors() {
     const themeMedium = document.getElementById('themeMedium').value;
     const themeLight = document.getElementById('themeLight').value;
 
-    // Update CSS variables
-    document.documentElement.style.setProperty('--primary-dark', themeDark);
-    document.documentElement.style.setProperty('--primary-medium', themeMedium);
-    document.documentElement.style.setProperty('--primary-light', themeLight);
-
     // Update particle colors if theme color mode is active
     if (particleSystem && particleSystem.useThemeColors) {
         particleSystem.updateParticleColors();
