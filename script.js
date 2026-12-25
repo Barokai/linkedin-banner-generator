@@ -1,15 +1,18 @@
+// Banner size LinkedIn expects; all drawing uses these coordinates
+const BANNER_WIDTH = 1584;
+const BANNER_HEIGHT = 396;
+const BANNER_FONT = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+
 // Configuration object for banner text
 const BannerConfig = {
     title: 'Max Mustermann',
     subtitle: 'Senior Developer',
 
-    // Update the banner display
+    // The text is drawn on the canvas, so only its accessible name has to follow
     updateBannerText: function() {
-        const titleElement = document.querySelector('.banner-title');
-        const subtitleElement = document.querySelector('.banner-subtitle');
-
-        if (titleElement) titleElement.textContent = this.title;
-        if (subtitleElement) subtitleElement.textContent = this.subtitle;
+        const canvas = document.getElementById('bannerCanvas');
+        const text = [this.title, this.subtitle].filter(line => line.trim() !== '').join(', ');
+        canvas.setAttribute('aria-label', text ? `Banner: ${text}` : 'Banner ohne Text');
     },
 
     // Save config to localStorage
@@ -90,7 +93,7 @@ class LinkedInBannerParticleSystem {
             return colors;
         } else {
             // Use gradient colors for particles (original logic)
-            const colorLeft = document.getElementById('gradientColorLeft')?.value || '#c2c2c4';
+            const colorLeft = document.getElementById('gradientColorLeft')?.value || '#1f2430';
             const colorRight = document.getElementById('gradientColorRight')?.value || '#454d5d';
 
             // Convert to RGB for manipulation
@@ -117,6 +120,10 @@ class LinkedInBannerParticleSystem {
             const lighterRight = this.adjustBrightness(rightRgb, 1.3);
             colors.push(this.rgbToHex(lighterLeft));
             colors.push(this.rgbToHex(lighterRight));
+
+            if (luminance(mixRgb(leftRgb, rightRgb, 0.5)) < 0.18) {
+                return colors.map(color => this.rgbToHex(mixRgb(this.hexToRgb(color), WHITE, 0.5)));
+            }
 
             return colors;
         }
@@ -150,7 +157,7 @@ class LinkedInBannerParticleSystem {
             return `rgb(${brighterRgb.r}, ${brighterRgb.g}, ${brighterRgb.b})`;
         } else {
             // Use gradient-based connection color (original logic)
-            const colorLeft = document.getElementById('gradientColorLeft')?.value || '#c2c2c4';
+            const colorLeft = document.getElementById('gradientColorLeft')?.value || '#1f2430';
             const colorRight = document.getElementById('gradientColorRight')?.value || '#454d5d';
 
             // Use a lighter blend of the two colors for connections
@@ -193,16 +200,12 @@ class LinkedInBannerParticleSystem {
     }
 
     init() {
-        // Set canvas to exact LinkedIn banner dimensions
-        this.canvas.width = 1584;
-        this.canvas.height = 396;
-
         this.particles = [];
 
         for (let i = 0; i < this.numberOfParticles; i++) {
             this.particles.push({
-                x: Math.random() * this.canvas.width,
-                y: Math.random() * this.canvas.height,
+                x: Math.random() * BANNER_WIDTH,
+                y: Math.random() * BANNER_HEIGHT,
                 size: Math.random() * 3 + 1,
                 speedX: (Math.random() - 0.5) * 0.3,
                 speedY: (Math.random() - 0.5) * 0.3,
@@ -212,14 +215,6 @@ class LinkedInBannerParticleSystem {
         }
     }
 
-    drawParticle(particle) {
-        this.ctx.beginPath();
-        this.ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-        this.ctx.fillStyle = particle.color;
-        this.ctx.globalAlpha = particle.opacity;
-        this.ctx.fill();
-    }
-
     updateParticle(particle) {
         if (this.isPaused) return;
 
@@ -227,43 +222,29 @@ class LinkedInBannerParticleSystem {
         particle.y += particle.speedY;
 
         // Wrap around screen edges
-        if (particle.x > this.canvas.width) particle.x = 0;
-        if (particle.x < 0) particle.x = this.canvas.width;
-        if (particle.y > this.canvas.height) particle.y = 0;
-        if (particle.y < 0) particle.y = this.canvas.height;
+        if (particle.x > BANNER_WIDTH) particle.x = 0;
+        if (particle.x < 0) particle.x = BANNER_WIDTH;
+        if (particle.y > BANNER_HEIGHT) particle.y = 0;
+        if (particle.y < 0) particle.y = BANNER_HEIGHT;
     }
 
-    drawConnections() {
-        for (let i = 0; i < this.particles.length; i++) {
-            for (let j = i + 1; j < this.particles.length; j++) {
-                const dx = this.particles[i].x - this.particles[j].x;
-                const dy = this.particles[i].y - this.particles[j].y;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-
-                if (distance < 120) {
-                    this.ctx.beginPath();
-                    this.ctx.strokeStyle = this.getConnectionColor(); // Dynamic connection color
-                    this.ctx.globalAlpha = (120 - distance) / 120 * this.connectionOpacity;
-                    this.ctx.lineWidth = 1.5; // Slightly thicker lines for better visibility
-                    this.ctx.moveTo(this.particles[i].x, this.particles[i].y);
-                    this.ctx.lineTo(this.particles[j].x, this.particles[j].y);
-                    this.ctx.stroke();
-                }
-            }
+    // Match the canvas to the pixels it covers on screen, so the preview stays sharp
+    resizeCanvas() {
+        const ratio = window.devicePixelRatio || 1;
+        const width = Math.round(this.canvas.clientWidth * ratio);
+        const height = Math.round(this.canvas.clientHeight * ratio);
+        if (width && height && (this.canvas.width !== width || this.canvas.height !== height)) {
+            this.canvas.width = width;
+            this.canvas.height = height;
         }
     }
 
     animate() {
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.resizeCanvas();
+        this.particles.forEach(particle => this.updateParticle(particle));
 
-        // Draw connections first (behind particles)
-        this.drawConnections();
-
-        // Update and draw particles
-        this.particles.forEach(particle => {
-            this.updateParticle(particle);
-            this.drawParticle(particle);
-        });
+        this.ctx.setTransform(this.canvas.width / BANNER_WIDTH, 0, 0, this.canvas.height / BANNER_HEIGHT, 0, 0);
+        renderBanner(this.ctx, this);
 
         this.animationId = requestAnimationFrame(() => this.animate());
     }
@@ -294,11 +275,12 @@ class LinkedInBannerParticleSystem {
         this.connectionOpacity = parseFloat(newOpacity);
     }
 
-    // High-quality rendering method for export (DON'T clear - background already drawn)
-    renderHighQuality(ctx, scale = 1) {
-        // DON'T clear the canvas - background is already drawn
+    // Connections first, so the particles lie on top of them
+    draw(ctx) {
+        const connectionColor = this.getConnectionColor();
+        ctx.strokeStyle = connectionColor;
+        ctx.lineWidth = 1.5;
 
-        // Draw connections with higher quality
         for (let i = 0; i < this.particles.length; i++) {
             for (let j = i + 1; j < this.particles.length; j++) {
                 const dx = this.particles[i].x - this.particles[j].x;
@@ -307,9 +289,7 @@ class LinkedInBannerParticleSystem {
 
                 if (distance < 120) {
                     ctx.beginPath();
-                    ctx.strokeStyle = this.getConnectionColor(); // Dynamic connection color
                     ctx.globalAlpha = (120 - distance) / 120 * this.connectionOpacity;
-                    ctx.lineWidth = 1.5; // Don't scale line width, use normal size
                     ctx.moveTo(this.particles[i].x, this.particles[i].y);
                     ctx.lineTo(this.particles[j].x, this.particles[j].y);
                     ctx.stroke();
@@ -317,18 +297,128 @@ class LinkedInBannerParticleSystem {
             }
         }
 
-        // Draw particles with higher quality
         this.particles.forEach(particle => {
             ctx.beginPath();
-            ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2); // Don't scale particle size
+            ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
             ctx.fillStyle = particle.color;
             ctx.globalAlpha = particle.opacity;
             ctx.fill();
         });
 
-        // Reset global alpha
         ctx.globalAlpha = 1.0;
     }
+}
+
+// Color helpers for readable text
+const WHITE = {r: 255, g: 255, b: 255};
+const NEAR_BLACK = {r: 11, g: 11, b: 11};
+
+function mixRgb(from, to, amount) {
+    return {
+        r: Math.round(from.r + (to.r - from.r) * amount),
+        g: Math.round(from.g + (to.g - from.g) * amount),
+        b: Math.round(from.b + (to.b - from.b) * amount)
+    };
+}
+
+function cssRgb(rgb) {
+    return `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+}
+
+// Relative luminance and contrast ratio as defined by WCAG
+function luminance(rgb) {
+    const channel = value => {
+        const c = value / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * channel(rgb.r) + 0.7152 * channel(rgb.g) + 0.0722 * channel(rgb.b);
+}
+
+function contrast(a, b) {
+    const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+    return (light + 0.05) / (dark + 0.05);
+}
+
+// Lowest contrast of a color against all given backgrounds
+function worstContrast(color, backgrounds) {
+    return Math.min(...backgrounds.map(background => contrast(color, background)));
+}
+
+// White or near black, whichever reads better
+function textColor(backgrounds) {
+    return worstContrast(WHITE, backgrounds) >= worstContrast(NEAR_BLACK, backgrounds) ? WHITE : NEAR_BLACK;
+}
+
+// Keep the chosen color, lightened or darkened only as far as needed to stay readable
+function readableColor(color, backgrounds) {
+    const target = textColor(backgrounds);
+    for (let amount = 0; amount < 1; amount += 0.05) {
+        const candidate = mixRgb(color, target, amount);
+        if (worstContrast(candidate, backgrounds) >= 4.5) return candidate;
+    }
+    return target;
+}
+
+// The one renderer for preview and export
+function renderBanner(ctx, particles) {
+    const colorLeft = hexToRgb(document.getElementById('gradientColorLeft').value);
+    const colorRight = hexToRgb(document.getElementById('gradientColorRight').value);
+    const colorMiddle = mixRgb(colorLeft, colorRight, 0.5);
+    const alpha = parseFloat(document.getElementById('gradientOpacity').value);
+
+    // White base, the background opacity fades only the gradient
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, BANNER_WIDTH, BANNER_HEIGHT);
+
+    const gradient = ctx.createLinearGradient(0, 0, BANNER_WIDTH, BANNER_HEIGHT);
+    gradient.addColorStop(0, cssRgb(colorLeft));
+    gradient.addColorStop(0.5, cssRgb(colorMiddle));
+    gradient.addColorStop(1, cssRgb(colorRight));
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, BANNER_WIDTH, BANNER_HEIGHT);
+    ctx.globalAlpha = 1;
+
+    particles.draw(ctx);
+
+    if (document.getElementById('showText').checked) {
+        // Background color as seen at a point of the gradient
+        const backgroundAt = (x, y) => {
+            const t = (x * BANNER_WIDTH + y * BANNER_HEIGHT) / (BANNER_WIDTH ** 2 + BANNER_HEIGHT ** 2);
+            return mixRgb(WHITE, mixRgb(colorLeft, colorRight, t), alpha);
+        };
+        drawBannerText(ctx, backgroundAt);
+    }
+}
+
+function drawBannerText(ctx, backgroundAt) {
+    // A single line is centered vertically
+    const hasBothLines = BannerConfig.title.trim() !== '' && BannerConfig.subtitle.trim() !== '';
+    const themeLight = hexToRgb(document.getElementById('themeLight').value);
+    const maxWidth = 1344; // inside the safe zone
+
+    const drawLine = (text, weight, size, y, color) => {
+        if (text.trim() === '') return;
+
+        // Shrink long texts until they fit
+        ctx.font = `${weight} ${size}px ${BANNER_FONT}`;
+        const fitted = size * Math.min(1, maxWidth / ctx.measureText(text).width);
+        ctx.font = `${weight} ${fitted}px ${BANNER_FONT}`;
+
+        const half = ctx.measureText(text).width / 2;
+        const backgrounds = [-half, 0, half].flatMap(dx => [-fitted / 2, fitted / 2].map(
+            dy => backgroundAt(BANNER_WIDTH / 2 + dx, y + dy)));
+
+        ctx.fillStyle = cssRgb(color(backgrounds));
+        ctx.fillText(text, BANNER_WIDTH / 2, y);
+    };
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    drawLine(BannerConfig.title, 'bold', 72, hasBothLines ? 160 : 198,
+        backgrounds => readableColor(themeLight, backgrounds));
+    drawLine(BannerConfig.subtitle, 'normal', 32, hasBothLines ? 236 : 198, textColor);
 }
 
 // Initialize particle system and config
@@ -371,9 +461,6 @@ function updateBannerSubtitle(value) {
 
 // Control functions
 function toggleText() {
-    const bannerContent = document.getElementById('bannerContent');
-    const checkbox = document.getElementById('showText');
-    bannerContent.style.display = checkbox.checked ? 'flex' : 'none';
     autoSaveSettings();
 }
 
@@ -418,28 +505,10 @@ function updateConnectionOpacity(value) {
 
 function updateGradientOpacity(value) {
     document.getElementById('gradientOpacityValue').textContent = value;
-    const bannerContainer = document.getElementById('bannerContainer');
-    bannerContainer.style.opacity = value;
     autoSaveSettings();
 }
 
 function updateGradientColors() {
-    const colorLeft = document.getElementById('gradientColorLeft').value;
-    const colorRight = document.getElementById('gradientColorRight').value;
-    const bannerContainer = document.getElementById('bannerContainer');
-
-    // Create middle color by blending left and right
-    const leftRgb = hexToRgb(colorLeft);
-    const rightRgb = hexToRgb(colorRight);
-    const middleRgb = {
-        r: Math.round((leftRgb.r + rightRgb.r) / 2),
-        g: Math.round((leftRgb.g + rightRgb.g) / 2),
-        b: Math.round((leftRgb.b + rightRgb.b) / 2)
-    };
-    const middleColor = `rgb(${middleRgb.r}, ${middleRgb.g}, ${middleRgb.b})`;
-
-    bannerContainer.style.background = `linear-gradient(135deg, ${colorLeft} 0%, ${middleColor} 50%, ${colorRight} 100%)`;
-
     // Update particle colors only if gradient mode is active
     if (particleSystem && !particleSystem.useThemeColors) {
         particleSystem.updateParticleColors();
@@ -457,9 +526,6 @@ function updateThemeColors() {
     document.documentElement.style.setProperty('--primary-dark', themeDark);
     document.documentElement.style.setProperty('--primary-medium', themeMedium);
     document.documentElement.style.setProperty('--primary-light', themeLight);
-
-    // Update banner text display
-    BannerConfig.updateBannerText();
 
     // Update particle colors if theme color mode is active
     if (particleSystem && particleSystem.useThemeColors) {
@@ -541,8 +607,8 @@ function loadSettings() {
             document.getElementById('particleDensity').value = settings.particleDensity || 100;
             document.getElementById('particleOpacity').value = settings.particleOpacity || 0.5;
             document.getElementById('connectionOpacity').value = settings.connectionOpacity || 0.5;
-            document.getElementById('gradientOpacity').value = settings.gradientOpacity || 0.65;
-            document.getElementById('gradientColorLeft').value = settings.gradientColorLeft || '#c2c2c4';
+            document.getElementById('gradientOpacity').value = settings.gradientOpacity || 1;
+            document.getElementById('gradientColorLeft').value = settings.gradientColorLeft || '#1f2430';
             document.getElementById('gradientColorRight').value = settings.gradientColorRight || '#454d5d';
             document.getElementById('themeDark').value = settings.themeDark || '#422121';
             document.getElementById('themeMedium').value = settings.themeMedium || '#5a2c2c';
@@ -557,7 +623,7 @@ function loadSettings() {
             updateDensity(settings.particleDensity || 100);
             updateOpacity(settings.particleOpacity || 0.5);
             updateConnectionOpacity(settings.connectionOpacity || 0.5);
-            updateGradientOpacity(settings.gradientOpacity || 0.65);
+            updateGradientOpacity(settings.gradientOpacity || 1);
             updateGradientColors();
             updateThemeColors();
             toggleParticleColorMode(); // Apply particle color mode
@@ -601,110 +667,12 @@ function resetSettings() {
 
 // Export functions
 function exportBanner(format = 'png') {
-    const canvas = document.getElementById('bannerCanvas');
-    const bannerContainer = document.getElementById('bannerContainer');
+    if (!particleSystem) return;
 
-    // Temporarily hide safe zone
-    const safeZone = document.getElementById('safeZone');
-    const wasVisible = safeZone.style.display !== 'none';
-    safeZone.style.display = 'none';
-
-    // Check if text should be included
-    const showText = document.getElementById('showText').checked;
-    const gradientOpacity = document.getElementById('gradientOpacity').value;
-    const colorLeft = document.getElementById('gradientColorLeft').value;
-    const colorRight = document.getElementById('gradientColorRight').value;
-
-    // Create a high-quality canvas for export (4x resolution for crisp quality)
     const exportCanvas = document.createElement('canvas');
-    const scale = 4; // 4x resolution for ultra-crisp export
-    exportCanvas.width = 1584 * scale;
-    exportCanvas.height = 396 * scale;
-    const exportCtx = exportCanvas.getContext('2d');
-
-    // Enable highest quality rendering
-    exportCtx.imageSmoothingEnabled = true;
-    exportCtx.imageSmoothingQuality = 'high';
-    exportCtx.scale(scale, scale);
-
-    // Clear the canvas first and draw background
-    exportCtx.clearRect(0, 0, 1584, 396);
-
-    // Always fill with white base first
-    exportCtx.fillStyle = 'white';
-    exportCtx.fillRect(0, 0, 1584, 396);
-
-    // Draw background gradient
-    const gradient = exportCtx.createLinearGradient(0, 0, 1584, 396);
-    const alpha = parseFloat(gradientOpacity);
-
-    // Convert hex colors to RGB for opacity application
-    const leftRgb = hexToRgb(colorLeft);
-    const rightRgb = hexToRgb(colorRight);
-
-    console.log('Export colors:', colorLeft, colorRight, 'Alpha:', alpha); // Debug
-
-    const middleRgb = {
-        r: Math.round((leftRgb.r + rightRgb.r) / 2),
-        g: Math.round((leftRgb.g + rightRgb.g) / 2),
-        b: Math.round((leftRgb.b + rightRgb.b) / 2)
-    };
-
-    gradient.addColorStop(0, `rgba(${leftRgb.r}, ${leftRgb.g}, ${leftRgb.b}, ${alpha})`);
-    gradient.addColorStop(0.5, `rgba(${middleRgb.r}, ${middleRgb.g}, ${middleRgb.b}, ${alpha})`);
-    gradient.addColorStop(1, `rgba(${rightRgb.r}, ${rightRgb.g}, ${rightRgb.b}, ${alpha})`);
-
-    exportCtx.fillStyle = gradient;
-    exportCtx.fillRect(0, 0, 1584, 396);
-
-    // Render particles at high quality directly to export canvas
-    if (particleSystem) {
-        particleSystem.renderHighQuality(exportCtx, 1);
-    }
-
-    // Draw text overlay if enabled with high quality
-    if (showText) {
-        // A single line is centered vertically, like in the preview
-        const hasBothLines = BannerConfig.title.trim() !== '' && BannerConfig.subtitle.trim() !== '';
-        const titleY = hasBothLines ? 160 : 198;
-        const subtitleY = hasBothLines ? 236 : 198;
-
-        exportCtx.textAlign = 'center';
-        exportCtx.textBaseline = 'middle';
-
-        // Enable better text rendering
-        exportCtx.textRenderingOptimization = 'optimizeQuality';
-
-        // Main title with shadow for better quality
-        exportCtx.fillStyle = document.getElementById('themeLight').value || '#8b4545';
-        exportCtx.font = 'bold 72px Inter, Arial, sans-serif';
-        exportCtx.shadowColor = 'rgba(0, 0, 0, 0.3)';
-        exportCtx.shadowBlur = 4;
-        exportCtx.shadowOffsetX = 2;
-        exportCtx.shadowOffsetY = 2;
-        exportCtx.fillText(BannerConfig.title, 792, titleY);
-
-        // Reset shadow for subtitle
-        exportCtx.shadowColor = 'transparent';
-        exportCtx.shadowBlur = 0;
-        exportCtx.shadowOffsetX = 0;
-        exportCtx.shadowOffsetY = 0;
-
-        // Subtitle
-        exportCtx.fillStyle = '#f8fafc';
-        exportCtx.font = '32px Inter, Arial, sans-serif';
-        exportCtx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-        exportCtx.shadowBlur = 2;
-        exportCtx.shadowOffsetX = 1;
-        exportCtx.shadowOffsetY = 1;
-        exportCtx.fillText(BannerConfig.subtitle, 792, subtitleY);
-
-        // Reset shadow
-        exportCtx.shadowColor = 'transparent';
-        exportCtx.shadowBlur = 0;
-        exportCtx.shadowOffsetX = 0;
-        exportCtx.shadowOffsetY = 0;
-    }
+    exportCanvas.width = BANNER_WIDTH;
+    exportCanvas.height = BANNER_HEIGHT;
+    renderBanner(exportCanvas.getContext('2d'), particleSystem);
 
     // Download with selected format and high quality
     const mimeType = format === 'jpg' ? 'image/jpeg' : 'image/png';
@@ -721,11 +689,6 @@ function exportBanner(format = 'png') {
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
     }, mimeType, quality);
-
-    // Restore safe zone visibility
-    if (wasVisible) {
-        safeZone.style.display = 'block';
-    }
 }
 
 function captureFullCanvas() {

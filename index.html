@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LinkedIn Banner Generator</title>
-    <link rel="stylesheet" href="styles.css?v=2.2.1">
-    <script src="version.js?v=2.2.1"></script>
+    <link rel="stylesheet" href="styles.css?v=2.3.0">
+    <script src="version.js?v=2.3.0"></script>
 </head>
 <body>
     <div class="page-container">
@@ -30,31 +30,26 @@
 
         <!-- Preview Container -->
         <div class="preview-container">
-            <!-- LinkedIn Banner -->
-            <div class="banner-container" id="bannerContainer">
-                <!-- Particle Background Canvas -->
-                <canvas id="bannerCanvas"></canvas>
+            <div class="banner-stage">
+                <!-- LinkedIn Banner -->
+                <div class="banner-container" id="bannerContainer">
+                    <!-- Banner: background, particles and text -->
+                    <canvas id="bannerCanvas" role="img"></canvas>
 
-                <!-- Safe Zone Guide -->
-                <div class="safe-zone" id="safeZone"></div>
+                    <!-- Safe Zone Guide -->
+                    <div class="safe-zone" id="safeZone"></div>
 
-                <!-- Banner Content -->
-                <div class="banner-content" id="bannerContent">
-                    <div>
-                        <h1 class="banner-title">Max Mustermann</h1>
-                        <p class="banner-subtitle">Senior Developer</p>
-                    </div>
                 </div>
-            </div>
 
-            <!-- LinkedIn Profile Photo Section -->
-            <div class="profile-section" id="profileSection" style="display: none;">
-                <div class="ph5">
-                    <div class="display-flex">
-                        <div class="profile-photo-container">
-                            <div class="pv-top-card__photo-wrapper">
-                                <div class="profile-photo-placeholder" id="profilePhotoPlaceholder">
-                                    👤
+                <!-- LinkedIn Profile Photo Section -->
+                <div class="profile-section" id="profileSection" style="display: none;">
+                    <div class="ph5">
+                        <div class="display-flex">
+                            <div class="profile-photo-container">
+                                <div class="pv-top-card__photo-wrapper">
+                                    <div class="profile-photo-placeholder" id="profilePhotoPlaceholder">
+                                        👤
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -144,8 +139,8 @@
                         <input type="range" id="connectionOpacity" min="0.1" max="1" step="0.1" value="0.5" onchange="updateConnectionOpacity(this.value)">
                     </label>
                     <label>
-                        Hintergrund-Opacity: <span id="gradientOpacityValue">0.65</span>
-                        <input type="range" id="gradientOpacity" min="0.3" max="1" step="0.05" value="0.65" onchange="updateGradientOpacity(this.value)">
+                        Hintergrund-Opacity: <span id="gradientOpacityValue">1</span>
+                        <input type="range" id="gradientOpacity" min="0.3" max="1" step="0.05" value="1" onchange="updateGradientOpacity(this.value)">
                     </label>
                 </div>
 
@@ -154,7 +149,7 @@
                     <h4>Hintergrund Farben</h4>
                     <label>
                         Gradient Links:
-                        <input type="color" id="gradientColorLeft" value="#c2c2c4" onchange="updateGradientColors()">
+                        <input type="color" id="gradientColorLeft" value="#1f2430" onchange="updateGradientColors()">
                     </label>
                     <label>
                         Gradient Rechts:
@@ -182,6 +177,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=2.2.1"></script>
+    <script src="script.js?v=2.3.0"></script>
 </body>
 </html>

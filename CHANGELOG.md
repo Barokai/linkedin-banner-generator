@@ -7,6 +7,13 @@ Newest first. Headings: "## 1.2.3 – YYYY-MM-DD", the same version and date as 
 One bullet per change that users notice, optionally starting with "**Topic:**".
 -->
 
+## 2.3.0 – 2026-12-25
+
+- **Readability:** Text colors adjust to the background, and new banners start with a darker one.
+- **Preview:** It looks like the export, is sharp on scaled screens and fits the window on desktop.
+- **Export:** PNG and JPG are now exactly 1584 x 396 pixels and much smaller.
+- **Long texts:** Title and subtitle shrink to stay inside the safe zone.
+
 ## 2.2.1 – 2026-12-24
 
 - **Fixed:** A cleared title or subtitle stays empty after a reload, and a single line is centered on the banner.
