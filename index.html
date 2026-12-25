@@ -4,8 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LinkedIn Banner Generator</title>
-    <link rel="stylesheet" href="styles.css?v=2.3.0">
-    <script src="version.js?v=2.3.0"></script>
+    <link rel="stylesheet" href="styles.css?v=2.4.0">
+    <script src="version.js?v=2.4.0"></script>
+    <script>
+        // Before the first paint, so that a dark page does not flash light
+        document.documentElement.dataset.theme = localStorage.getItem('linkedinBannerDesign') || 'light';
+    </script>
 </head>
 <body>
     <div class="page-container">
@@ -114,6 +118,14 @@
                         <input type="checkbox" id="pauseAnimation" onchange="toggleAnimation()">
                         Animation pausieren
                     </label>
+                    <label>
+                        Design der Seite:
+                        <select id="design" onchange="updateDesign(this.value)">
+                            <option value="light">Hell</option>
+                            <option value="dark">Dunkel</option>
+                            <option value="system">System</option>
+                        </select>
+                    </label>
                 </div>
 
                 <!-- Particle Settings Section -->
@@ -173,10 +185,22 @@
                         <input type="color" id="themeLight" value="#8b4545" onchange="updateThemeColors()">
                     </label>
                 </div>
+
+                <!-- Color Presets Section -->
+                <div class="control-section">
+                    <h4>Farbvorlagen</h4>
+                    <div class="preset-grid" id="presetList"></div>
+                    <div class="button-group">
+                        <button onclick="document.getElementById('colorImage').click()">Farben aus Bild</button>
+                        <button onclick="restoreDefaultLook()">Standard wiederherstellen</button>
+                    </div>
+                    <input type="file" id="colorImage" accept="image/*" onchange="applyImageColors(this)" hidden>
+                    <p class="preset-hint">Das Bild bleibt in deinem Browser und wird nicht hochgeladen.</p>
+                </div>
             </div>
         </div>
     </div>
 
-    <script src="script.js?v=2.3.0"></script>
+    <script src="script.js?v=2.4.0"></script>
 </body>
 </html>

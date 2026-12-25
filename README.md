@@ -11,6 +11,8 @@ user interface is in German.
 - Title and subtitle on the banner, shown by default and can be switched off; either one can be left empty. Text colors stay
   readable on any background, and long texts shrink to fit
 - Particle density, opacity and connections, background gradient and theme colors
+- Color presets, or colors taken from an image of your choice (read in the browser), with a way back to the default
+- Light, dark or system page design, remembered in the browser
 - Export as PNG or JPG in 1584 x 396 pixels
 - Texts and all settings, including the display options, are kept in the browser's local storage; nothing is sent to a
   server

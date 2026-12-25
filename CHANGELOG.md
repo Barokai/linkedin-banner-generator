@@ -7,6 +7,13 @@ Newest first. Headings: "## 1.2.3 – YYYY-MM-DD", the same version and date as 
 One bullet per change that users notice, optionally starting with "**Topic:**".
 -->
 
+## 2.4.0 – 2026-12-25
+
+- **Color presets:** Six ready-made looks for background, theme colors and particles, with a button back to the default.
+- **Dark mode:** Choose "Hell", "Dunkel" or "System" under "Anzeige Optionen", in colors similar to LinkedIn's. Theme colors now only
+  change the banner.
+- **Colors from an image:** Pick a picture, for example your profile photo, to get matching colors. It is not uploaded.
+
 ## 2.3.0 – 2026-12-25
 
 - **Readability:** Text colors adjust to the background, and new banners start with a darker one.
