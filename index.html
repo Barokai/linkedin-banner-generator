@@ -8,7 +8,7 @@
     <script src="version.js?v=2.4.0"></script>
     <script>
         // Before the first paint, so that a dark page does not flash light
-        if (localStorage.getItem('linkedinBannerDesign') === 'dark') document.documentElement.dataset.theme = 'dark';
+        document.documentElement.dataset.theme = localStorage.getItem('linkedinBannerDesign') || 'light';
     </script>
 </head>
 <body>
@@ -119,8 +119,12 @@
                         Animation pausieren
                     </label>
                     <label>
-                        <input type="checkbox" id="darkMode" onchange="toggleDarkMode()">
-                        Dunkles Design
+                        Design der Seite:
+                        <select id="design" onchange="updateDesign(this.value)">
+                            <option value="light">Hell</option>
+                            <option value="dark">Dunkel</option>
+                            <option value="system">System</option>
+                        </select>
                     </label>
                 </div>
 

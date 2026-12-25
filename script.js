@@ -437,7 +437,7 @@ window.addEventListener('load', () => {
     // Update banner display
     BannerConfig.updateBannerText();
     renderPresetButtons();
-    document.getElementById('darkMode').checked = document.documentElement.dataset.theme === 'dark';
+    document.getElementById('design').value = document.documentElement.dataset.theme;
 
     // Initialize particle system with HTML default values first
     const initialDensity = document.getElementById('particleDensity').value;
@@ -705,8 +705,7 @@ async function applyImageColors(input) {
 }
 
 // Page design, saved per browser and independent of the banner settings
-function toggleDarkMode() {
-    const design = document.getElementById('darkMode').checked ? 'dark' : 'light';
+function updateDesign(design) {
     document.documentElement.dataset.theme = design;
     localStorage.setItem('linkedinBannerDesign', design);
 }

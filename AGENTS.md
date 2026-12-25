@@ -20,8 +20,8 @@ resetting settings, and the PNG and JPG export (1584 x 396 pixels).
 
 ## Conventions
 
-- The user interface is German only. The page has a manual light/dark toggle that
-  ignores the device setting (`light-dark()` in `styles.css`), separate from the banner colors.
+- The user interface is German only. The page design is chosen by hand: light (default),
+  dark or system (`light-dark()` in `styles.css`), separate from the banner colors.
 - Settings live in local storage (`linkedinBannerSettings`, `linkedinBannerConfig`, `linkedinBannerDesign`); keep saved settings loadable.
 - Only generic sample data (e.g. "Max Mustermann"), never real personal data.
 - Keep the copyright notice for the particle animation (MIT, see `LICENSE`).
