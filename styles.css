@@ -1,7 +1,7 @@
 /* Reset and base styles */
 /* Page colors similar to LinkedIn's, as light-dark(light, dark). The banner has its own colors */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --page: light-dark(#f4f2ee, #000000);
   --card: light-dark(#ffffff, #1b1f23);
   --section: light-dark(#f9fafb, #23282e);
@@ -12,6 +12,11 @@
   --accent: light-dark(#0a66c2, #71b7fb);
   --accent-hover: light-dark(#004182, #aad6ff);
   --on-accent: light-dark(#ffffff, #000000);
+}
+
+/* Set by the toggle only, the device setting is ignored, like on LinkedIn */
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 * {

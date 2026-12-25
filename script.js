@@ -437,6 +437,7 @@ window.addEventListener('load', () => {
     // Update banner display
     BannerConfig.updateBannerText();
     renderPresetButtons();
+    document.getElementById('darkMode').checked = document.documentElement.dataset.theme === 'dark';
 
     // Initialize particle system with HTML default values first
     const initialDensity = document.getElementById('particleDensity').value;
@@ -703,6 +704,13 @@ async function applyImageColors(input) {
     });
 }
 
+// Page design, saved per browser and independent of the banner settings
+function toggleDarkMode() {
+    const design = document.getElementById('darkMode').checked ? 'dark' : 'light';
+    document.documentElement.dataset.theme = design;
+    localStorage.setItem('linkedinBannerDesign', design);
+}
+
 // Local Storage functions
 function collectSettings() {
     return {
@@ -797,6 +805,7 @@ function resetSettings() {
     if (confirm('Alle Einstellungen zurücksetzen?')) {
         localStorage.removeItem('linkedinBannerSettings');
         localStorage.removeItem('linkedinBannerConfig');
+        localStorage.removeItem('linkedinBannerDesign');
         location.reload();
     }
 }
