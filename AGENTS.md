@@ -38,6 +38,7 @@ resetting settings, and the PNG and JPG export (1584 x 396 pixels).
   files) and a new entry at the top of `CHANGELOG.md`. `.github/scripts/check_version.sh` compares them, also in CI.
 - The changelog is for the people using the tool: one short bullet per change they notice, no internals. The format is
   described at the top of the file.
+- After the merge, `.github/workflows/tag.yml` tags the commit as `v<version>`. Never create these tags by hand.
 
 ## Git
 

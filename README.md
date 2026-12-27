@@ -27,7 +27,8 @@ Plain HTML, CSS and JavaScript without a build step:
 - `styles.css`: styling
 - `favicon.svg`: page icon
 - `script.js`: banner rendering, particle animation, settings and export
-- `version.js`: version number and date; changes are listed in the [changelog](CHANGELOG.md)
+- `version.js`: version number and date; changes are listed in the [changelog](CHANGELOG.md), and
+  each version is tagged `v<version>` on `main`
 
 Preview it with any static server, e.g. `npx http-server`. Every push to `main` is published to GitHub Pages by
 `.github/workflows/pages.yml`.
